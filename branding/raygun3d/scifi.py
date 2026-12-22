@@ -1,7 +1,7 @@
 """The classics again, built for depth: round barrels round a live plasma
 cell, armour in layers, chrome HEAVY sunk in a dark bay, PHOTON in neon.
 
-    blender -b --factory-startup -P scifi.py -- fiver|fiverk|fiverp|leviathan|pulsar|kilo|ninety|apex|clairon OUT [--views hero,front,side] [--samples N] [--scale S] [--save]
+    blender -b --factory-startup -P scifi.py -- fiver|fiverk|fiverp|fivern|leviathan|pulsar|kilo|ninety|apex|clairon OUT [--views hero,front,side] [--samples N] [--scale S] [--save]
 
 bloom.py adds the glow round the lit parts afterwards.
 """
@@ -267,7 +267,7 @@ def collar(x0, x1, z, r, mat="plating", lit=True):
         lathe("bolt", [(x1 - .02, .05), (x1 + .05, .05, .01), (x1 + .05, 0)], "chrome", "dark", at=(0, r * .74 * math.cos(a), z + r * .74 * math.sin(a)), segs=12)
 
 
-def emitter(x, z, r, l=2.6, n=4, mat="hull", tip="white"):
+def emitter(x, z, r, l=2.6, n=4, mat="hull", tip="white", hoop="chrome"):
     """The business end: prongs held round a naked core, and a lit throat."""
     lathe("neck", [(x, r * .9), (x + .25, r * .9, .04), (x + .4, r * .66, .05), (x + l * .45, r * .6, .03), (x + l * .45, 0)], "raw", "dark", at=(0, 0, z), segs=96)
     for i in range(4):
@@ -276,7 +276,7 @@ def emitter(x, z, r, l=2.6, n=4, mat="hull", tip="white"):
     fins(n, [(x + .15, r * .62), (x + .3, r * 1.12), (x + l * .55, r * 1.12), (x + l * .8, r * .92), (x + l * .8, r * .55), (x + l * .5, r * .55)], r * .17, mat, z, pi / n)
     fins(n, [(x + l * .78, r * .5), (x + l * .78, r * .94), (x + l, r * .74), (x + l * 1.08, r * .42)], r * .21, tip, z, pi / n)
     fins(n, [(x + .5, r * 1.1), (x + l * .5, r * 1.1), (x + l * .5, r * 1.15), (x + .5, r * 1.15)], r * .06, "strip", z, pi / n)
-    lathe("hoop", [(x + l * .66, r * .84), (x + l * .66, r * 1.2, .03), (x + l * .74, r * 1.2, .03), (x + l * .74, r * .84)], "chrome", "body", at=(0, 0, z), segs=96, closed=True)
+    lathe("hoop", [(x + l * .66, r * .84), (x + l * .66, r * 1.2, .03), (x + l * .74, r * 1.2, .03), (x + l * .74, r * .84)], hoop, "dark" if hoop == "raw" else "body", at=(0, 0, z), segs=96, closed=True)
 
 
 def guard(x0, x1, z, r, n=11, key="PHOTON", half=.44, pad=.4):
@@ -538,13 +538,18 @@ def fiver(stocked=True, nose="stub", stacked=False):
         at_side(lathe("dl", [(.1, .15), (.17, .1, .02), (.17, 0)], "strip", "glow", segs=32), x, q, 0, s)
     cast("base", px((655, 300), (662, 288), (722, 288), (730, 300)), .2, .03, D, "dark")
     cast("post", px((1216, 300), (1222, 270), (1246, 270), (1252, 300)), .16, .03, D, "dark")
-    torus("hood", px((1234, 0))[0][0], .24, .055, "chrome", squash=2.2, at=(0, 0, px((0, 262))[0][1]), segs=48)
+    torus("hood", px((1234, 0))[0][0], .24, .055, "raw", "dark", squash=2.2, at=(0, 0, px((0, 262))[0][1]), segs=48)
     cast("needle", px((1231, 280), (1231, 258), (1237, 258), (1237, 280)), .03, .005, "ember", "glow")
     if stacked:
         cable([(.95, .40, -.78), (1.3, .5, -.82), (1.65, .5, -.5), (1.9, .44, -.1), (2.2, .4, .06)], .05, "wire")
     else:
         cable([(-.3, .46, -.35), (.3, .56, -.3), (1.0, .5, -.05), (1.5, .42, .06)], .05, "wire")
-    stub(3.98, z, .42, .98) if nose == "stub" else spike(3.98, z)
+    if nose == "kilo":
+        emitter(3.92, z, .52, 2.05, hoop="raw")
+    elif nose == "spike":
+        spike(3.98, z)
+    else:
+        stub(3.98, z, .42, .98)
     cast("hinge", px((588, 296), (630, 296), (630, 458), (588, 458)), .42, .06, "raw")
     for i in range(5):
         y = 322 + i * 17
@@ -572,6 +577,11 @@ def fiverk():
 def fiverp():
     """Fiver with Pulsar's nose and the name stacked."""
     fiver(nose="spike", stacked=True)
+
+
+def fivern():
+    """The stacked Fiver with Kilo's slotted nozzle, cut to its barrel."""
+    fiver(nose="kilo", stacked=True)
 
 
 def field(key, x0, x1, z0, z1, y, rim=.1, deep=.09):
@@ -696,7 +706,7 @@ def pulsar():
 
 GUNS = {"kilo": (shrunk(kilo), (1.4, 0, -.05), 11.6, -2.35), "ninety": (shrunk(ninety), (.65, 0, .1), 9.0, -1.8), "apex": (shrunk(apex), (1.8, 0, -.25), 12.0, -2.5),
         "clairon": (shrunk(clairon), (1.0, 0, 0), 10.4, -2.1), "fiver": (shrunk(fiver), (-1.5, 0, -.72), 11.0, -3.1), "fiverk": (shrunk(fiverk), (.05, 0, -.62), 10.0, -3.1),
-        "fiverp": (shrunk(fiverp), (-1.5, 0, -.7), 11.4, -3.1),
+        "fiverp": (shrunk(fiverp), (-1.5, 0, -.7), 11.4, -3.1), "fivern": (shrunk(fivern), (-1.35, 0, -.7), 11.8, -3.1),
         "leviathan": (shrunk(leviathan), (1.3, 0, .05), 10.8, -2.25), "pulsar": (shrunk(pulsar), (1.15, 0, -.1), 11.4, -2.05)}
 
 
@@ -739,7 +749,7 @@ def main():
             continue
         dr = {"hero": (.50, -.84, .20), "front": (.86, -.50, .10), "side": (0, -1, .04)}[v]
         lens = {"hero": 50, "front": 42, "side": 85}[v]
-        d = span * lens / 36 * {"hero": 1.02, "front": {"ninety": 1.12, "fiver": 1.14, "fiverk": 1.14, "fiverp": 1.1}.get(name, .92), "side": 1.06}[v]
+        d = span * lens / 36 * {"hero": 1.02, "front": {"ninety": 1.12, "fiver": 1.14, "fiverk": 1.14, "fiverp": 1.1, "fivern": 1.1}.get(name, .92), "side": 1.06}[v]
         u = Vector(dr).normalized() * d
         cam = kit._camera(sc, tuple(Vector(tgt) + u), tgt, lens, None, res) if hasattr(kit, "_camera") else cyber._camera(sc, tuple(Vector(tgt) + u), tgt, lens, None, res)
         cam.data.dof.use_dof, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = True, d - .4, .35

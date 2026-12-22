@@ -107,9 +107,16 @@ script, so remixing a concept is a one-line edit away.
 New guns for the logo, designed as 3D objects first; the silhouette is then
 traced from the model rather than drawn.
 
-**Current pick: `fiverp`, in `raygun3d/out/scifi/`.** Fiver with its triangle
+**Current pick: `fivern`, in `raygun3d/out/scifi/`.** Fiver with its triangle
 stock, HEAVY large on the receiver and PHOTON on a smaller plate under it, a
-bare coil wound barrel, and Pulsar's rings and beam as a small pointed tip.
+bare coil wound barrel, and Kilo's slotted claw nozzle. `fiverp` is the version
+before, with Pulsar's rings for a tip.
+
+**Its flat logo is `raygun3d/out/logo/fiver-*.svg`,** written by
+`raygun3d/fiver_logo.py` from the model's own profile: black plaques, off-white
+letters, off-white border. `wide` is the full gun; `compact` has a short stock
+and PHOTON as wide as HEAVY. `outline` works on any background, `solid` is for
+dark ones. Under review, so the two final lockups still stand.
 
 It joins two guns from the same round: Fiver and Pulsar, next to Leviathan. All
 from `raygun3d/scifi.py`: plasma cells wound in coils, layered armour, HEAVY in
@@ -117,8 +124,7 @@ polished silver on a dark bay. Fiver is drawn over a photo of an MP5K so its
 proportions are the real gun's, and `fiverk` is the same gun with the stock
 off. The `trace` view renders a gun square on at a photo's scale, to lay over
 it. Ninety, Kilo, Apex and Clairon come from the same script.
-`raygun3d/bloom.py` adds the glow to the renders. No flat cuts yet: they get
-traced once a gun is picked.
+`raygun3d/bloom.py` adds the glow to the renders.
 
 **The round before: sci-fi classics, in `raygun3d/out/classics/`.**
 `raygun3d/classics.py` models five guns on famous outlines: Kilo (M4), Ninety
