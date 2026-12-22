@@ -105,9 +105,13 @@ script, so remixing a concept is a one-line edit away.
 ## Raygun v3 (under review)
 
 New guns for the logo, designed as 3D objects first; the silhouette is then
-traced from the model rather than drawn. Two rounds in `raygun3d/`:
+traced from the model rather than drawn. Three rounds in `raygun3d/`:
 
-- **Cyberpunk** (current, `cyber.py`): **Nightwatch** (stacked barrels, resin
+- **Logo cuts** (current, `logo_guns.py`): **Nightwatch** with a 25% longer
+  barrel, plus **Switchblade**, **Magistrate**, **Sawbones** and
+  **Undertaker**, all reduced to a few big shapes and one trigger.
+  `lettering.py` tries HEAVY PHOTON on Nightwatch. Outputs in `out/logo/`.
+- **Cyberpunk** (`cyber.py`, the detailed models): **Nightwatch** (stacked barrels, resin
   grip, twin triggers), **Kingpin** (a big-bore revolver with a plasma cell
   drum) and **Ghostline** (an open coil gun with a power cell up front).
 - **Retro** (first round, `concepts.py`): **Bulldog**, **Comet** and
@@ -125,8 +129,9 @@ An earlier flat round was rejected and is only in git history.
 
 ```sh
 cd raygun3d
-blender -b --factory-startup -P cyber.py -- nightwatch OUT --views hero,side,flat --samples 32 --save
-python3 silhouette.py OUT/nightwatch_flat.png OUT/nightwatch
+blender -b --factory-startup -P logo_guns.py -- nightwatch OUT --views hero,side,flat --samples 32 --save
+python3 silhouette.py OUT/nightwatch_flat.png OUT/nightwatch 20
+python3 lettering.py OUT/nightwatch-cut.svg OUT/nightwatch-lettered.svg
 ```
 
 Nothing replaces the v2 finals until one is picked; lettering, cinematics and
