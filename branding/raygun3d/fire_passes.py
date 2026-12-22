@@ -188,7 +188,7 @@ for i, dx in enumerate(KICK):
     jobs.append(("kflash%d" % i, {}, 1, dx))
     if i < 4:
         jobs.append(("kgun%d" % i, {g: 1 for g in groups}, 0, dx))
-jobs += [("trig%d" % i, held, 0, 0) for i in range(len(PULL))]
+jobs += [("trig%d" % i, held, 0, 0) for i in range(len(PULL))] + [("trigrest", held, 0, 0)]
 i, n = [int(v) for v in opt("--part", "0/1").split("/")]
 only = opt("--only", "")
 for name, w, f, dx in ([j for j in jobs if j[0] in only.split(",")] if only else jobs[i::n]):
@@ -199,7 +199,7 @@ for name, w, f, dx in ([j for j in jobs if j[0] in only.split(",")] if only else
     fe.inputs[1].default_value = 60 * f
     piv.location.x = dx
     # Pulled for every pass of the shot itself; the bare light passes have it at rest.
-    pull(PULL[int(name[4:])] if name[:4] == "trig" else 1 if f or name[0] == "k" else 0)
+    pull(0 if name == "trigrest" else PULL[int(name[4:])] if name[:4] == "trig" else 1 if f or name[0] == "k" else 0)
     r.filepath = os.path.join(OUT, name + ".exr")
     bpy.ops.render.render(write_still=True)
     # As plain linear numbers too, top row first, so the cutter needs no EXR reader.

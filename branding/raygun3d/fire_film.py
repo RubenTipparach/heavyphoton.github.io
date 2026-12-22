@@ -133,12 +133,18 @@ def frame(n):
         im = np.zeros((h, w, 3), np.float32)
         # The trigger comes back while everything holds, and is still back at the shot.
         q = f + len(SQUEEZE)
-        if q >= 0:
-            im = P["trig%d" % SQUEEZE[min(q, len(SQUEEZE) - 1)]].astype(np.float32) * surge(t) * (GUN[0] if f == 0 else 1)
-        for k in LIT if q < 0 else ():
+        for k in LIT:
             v = level(k, t) * (GUN[0] if f == 0 else 1)
             if v > 1e-3:
                 im += P[k].astype(np.float32) * v
+        if q >= 0:
+            # Only its guard is replaced, matched to the light already there: all
+            # lights rendered at once come out a shade off the same lights added up.
+            y, x = np.mgrid[0:1080:h * 1j, 0:1920:w * 1j].astype(np.float32)
+            m = (np.clip((95 - np.abs(x - 1048)) / 18, 0, 1) * np.clip((62 - np.abs(y - 572)) / 18, 0, 1))[..., None]
+            soft = lambda c: cv2.GaussianBlur(c, (0, 0), w * .02) + 1e-4
+            k = np.clip(soft(im) / soft(P["trigrest"].astype(np.float32)), .2, 4)
+            im = im * (1 - m) + P["trig%d" % SQUEEZE[min(q, len(SQUEEZE) - 1)]].astype(np.float32) * k * m
         glow = surge(t) if f < 0 else 1.6
     else:
         im, glow = np.zeros((h, w, 3), np.float32), 1.0
@@ -237,7 +243,7 @@ if __name__ == "__main__":
     d, out = sys.argv[1], sys.argv[2]
     P = {f[:-4]: (lambda q: q[:q.shape[0] // 2 * 2, :q.shape[1] // 2 * 2])(np.load(os.path.join(d, f))) for f in sorted(os.listdir(d)) if f.endswith(".npy")}
     LIT = list(ON) + ["back"]
-    miss = [k for k in LIT + ["flash"] + ["kflash%d" % i for i in range(6)] + ["kgun%d" % i for i in range(4)] + ["trig%d" % i for i in range(4)] if k not in P]
+    miss = [k for k in LIT + ["flash"] + ["kflash%d" % i for i in range(6)] + ["kgun%d" % i for i in range(4)] + ["trig%d" % i for i in range(4)] + ["trigrest"] if k not in P]
     assert not miss, miss
     h, w = P["back"].shape[:2]
     if "--sheet" in sys.argv:
@@ -248,6 +254,8 @@ if __name__ == "__main__":
             c = cv2.copyMakeBorder(cv2.resize(im[..., ::-1], (800, 450), interpolation=cv2.INTER_AREA), 0, 44, 5, 5, cv2.BORDER_CONSTANT, value=(24, 20, 18))
             cv2.putText(c, "%d. %s  %.1fs" % (i + 1, name, t), (14, 482), cv2.FONT_HERSHEY_SIMPLEX, .75, (233, 240, 242), 1, cv2.LINE_AA)
             cells.append(c)
+        if len(cells) % 2:
+            cells.append(np.zeros_like(cells[0]))
         cv2.imwrite(sys.argv[sys.argv.index("--sheet") + 1], np.vstack([np.hstack(cells[i:i + 2]) for i in range(0, len(cells), 2)]), [cv2.IMWRITE_JPEG_QUALITY, 92])
     if out != "-":
         sound(out + ".wav")
