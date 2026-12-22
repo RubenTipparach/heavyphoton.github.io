@@ -53,16 +53,24 @@ def cut(x, a, d, rate=1.0, lo=None, hi=None, fade=.05, pre=.006):
     return y / np.abs(y).max()
 
 
+def rising(p):
+    """Envelope points must run forward in time, or np.interp quietly returns nonsense."""
+    at = [a for a, _ in p]
+    assert at == sorted(at), at
+    return at
+
+
 def mix(path, T):
     ON, FIRE, END = T["ON"], T["FIRE"], T["END"]
     CHARGE, FULL = T["CHARGE"], T["CHARGE"] + 8 * T["BAR"]
+    WIND, RELAY = T["WIND"], min(.55, 2.6 * T["BAR"])     # relays are cut short when the bars come fast
     n = int(END * SR)
     t = np.arange(n) / SR
     rng = np.random.default_rng(11)
     S = {i: load(i) for i in (int(f[:-4]) for f in os.listdir(DIR) if f.endswith(".mp3"))}
     dry, wet = np.zeros((n, 2)), np.zeros((n, 2))
-    curve = lambda *p: np.interp(t, [a for a, _ in p], [b for _, b in p])[:, None]
-    level = lambda *p: np.interp(t, [a for a, _ in p], [db(b) for _, b in p])[:, None]
+    curve = lambda *p: np.interp(t, rising(p), [b for _, b in p])[:, None]
+    level = lambda *p: np.interp(t, rising(p), [db(b) for _, b in p])[:, None]
 
     def put(y, at, gain, pan=0.0, send=-14, pre=.006):
         i = int((at - pre) * SR)
@@ -79,19 +87,19 @@ def mix(path, T):
     dark, open_ = filt(hum, 38, 230), filt(hum, 90, 1900)
     dark, open_ = dark / dark.std(), open_ / open_.std()
     gate = level((0, -90), (CHARGE - .02, -90), (CHARGE + .25, -14), (FULL, -5), (T["HEAVY"], -7), (T["ALL"], -7), (T["SURGE"], 0), (T["BACK"] + .8, -7),
-                 (FIRE - 1.4, -7), (FIRE - .32, -3), (FIRE - .13, -26), (FIRE, -26), (FIRE + .02, -90), (END, -90))
-    shine = curve((0, 0), (CHARGE, .12), (FULL, .55), (T["ALL"], .5), (T["SURGE"], 1.0), (T["BACK"] + 1, .3), (FIRE - 1.4, .3), (FIRE - .3, .8), (END, .8))
+                 (FIRE - WIND, -7), (FIRE - .32, -3), (FIRE - .13, -26), (FIRE, -26), (FIRE + .02, -90), (END, -90))
+    shine = curve((0, 0), (CHARGE, .12), (FULL, .55), (T["ALL"], .5), (T["SURGE"], 1.0), (T["BACK"] + 1, .3), (FIRE - WIND, .3), (FIRE - .3, .8), (END, .8))
     y = (dark * .10 + open_ * .055 * shine) * gate
     dry += y
     wet += y * db(-16)
     arc = filt(play(S[522690], 1, n), 1800, 11000)
-    dry += arc / arc.std() * .012 * level((0, -90), (CHARGE, -90), (FULL, -6), (T["HEAVY"] + .2, -16), (T["ALL"], -14), (T["SURGE"], 0), (T["BACK"], -18), (FIRE - 1.2, -18), (FIRE - .3, -4), (FIRE - .13, -40), (FIRE, -90), (END, -90))
+    dry += arc / arc.std() * .012 * level((0, -90), (CHARGE, -90), (FULL, -6), (T["HEAVY"] + .2, -16), (T["ALL"], -14), (T["SURGE"], 0), (T["BACK"], -18), (FIRE - WIND + .2, -18), (FIRE - .3, -4), (FIRE - .13, -40), (FIRE, -90), (END, -90))
 
     # Power on: the big switch, then a heavy relay slams in for every bar, never the same take twice running.
     put(cut(S[131599], .32, 1.3, .80, 35, 7000, .5), CHARGE, -7, 0, -8)
     takes = [3.685, 5.81, 8.915, 11.35, 14.73, 2.04, 16.33, 19.815]
     for i, a in enumerate(takes):
-        put(cut(S[870770], a, .55, rng.uniform(.66, .76), 45, 5200, .3), ON["barrel%d" % i], -11.5 + .55 * i, .25 + .02 * i, -9)
+        put(cut(S[870770], a, RELAY, rng.uniform(.66, .76), 45, 5200, min(.3, RELAY * .6)), ON["barrel%d" % i], -11.5 + .55 * i, .25 + .02 * i, -9)
     for i in range(7):
         put(cut(S[870770], [13.02, .215, 5.81, 16.33, 2.04, 11.35, 13.02][i], .22, rng.uniform(1.0, 1.15), 160, 6500, .14), ON["mag%d" % i], -22, .12, -12)
     for i in range(10):

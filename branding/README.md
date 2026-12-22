@@ -1,11 +1,14 @@
 # Heavy Photon — Logo Concepts
 
-> **Final picks:** `raygun-v2-branded.svg` (primary, wide) and
-> `raygun-v2-compact.svg` (small spaces). Everything else on this page is
-> exploration, kept for reference — see `../CLAUDE.md`. The "Primary lockup"
-> note against `raygun-v2-mainline.svg` below predates that decision.
+> **The logo is raygun v3** (`raygun-v3-cyan.svg`, `-bold`, `-color`), at the
+> end of this page. The v2 lockups it replaced, `raygun-v2-branded.svg` and
+> `raygun-v2-compact.svg`, and everything else here are kept for reference:
+> see `../CLAUDE.md`.
 >
-> Transparent, tight-cropped cuts for the web are generated into
+> The website's cuts of the v3 film and logo are written by
+> `sh export_web_v3.sh`.
+>
+> Transparent, tight-cropped v2 cuts are generated into
 > `../work/public/branding/` by `python3 export_web_svg.py`.
 
 Three original logo directions for Heavy Photon Games. Everything is hand-built
@@ -119,7 +122,7 @@ paper, with a dim blue LED strip behind it (`raygun3d/out/wall/`). The paper's
 pattern is drawn by `raygun3d/wallpaper.py`.
 
 `raygun3d/fire_passes.py` and `raygun3d/fire_film.py` make the logo film on the
-same wall (`raygun3d/out/film/`, 15 seconds, with sound), lit only by the gun: it charges bar by bar, the name blinks on, every
+same wall (`raygun3d/out/film/`, cut to 15, 10 and 5 seconds, with sound), lit only by the gun: it charges bar by bar, the name blinks on, every
 light swells, the back light holds, it fires, dark. Each light is rendered once
 and the film adds them up, so retiming it needs no new render.
 Its sound is mixed by `raygun3d/film_sound.py` from real recordings in

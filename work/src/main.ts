@@ -1,6 +1,7 @@
 import { UnderwaterScene } from './UnderwaterScene';
 import { UnderwaterAudio } from './UnderwaterAudio';
 import { SceneManager } from './SceneManager';
+import { Intro } from './intro';
 import { games, about, projects, socials, contactInfo } from './config';
 
 const container = document.getElementById('underwater-canvas');
@@ -11,32 +12,18 @@ if (!container) {
 const underwaterScene = new UnderwaterScene(container);
 underwaterScene.start();
 
-// Boot sequence: hold the black #preloader until the scene is actually
-// painting and our own images have decoded, then cross-fade the site in.
+// Boot sequence: hold the black #preloader until the logo film (or the still
+// logo) is done, the scene is actually painting and our own images have
+// decoded, then cross-fade the site in.
 //
 // Deliberately not waiting on `window.load`: the Steam wishlist iframe is
 // injected before load fires, so a slow store.steampowered.com would pin the
 // visitor to a black screen. A hard timeout backs the whole thing up.
-(function runBootSequence() {
-  // The floor is what the lockup gets, not what the scene needs — on a warm
-  // cache the scene paints in well under a second and the mark used to flash
-  // past before it read as anything. Long enough for the 2.4s pulse to carry
-  // it from dim up to full, so the fade starts on a lit logo.
-  const MIN_BLACK_MS = 1500;
-  const MAX_WAIT_MS = 6000;
-  const started = performance.now();
-  let done = false;
+const intro = new Intro();
+let introSound = false;
 
-  const reveal = () => {
-    if (done) return;
-    done = true;
-    const wait = Math.max(0, MIN_BLACK_MS - (performance.now() - started));
-    window.setTimeout(() => {
-      document.body.classList.add('ready');
-      // drop the overlay out of the tree once its fade has finished
-      window.setTimeout(() => document.body.classList.add('booted'), 1000);
-    }, wait);
-  };
+(function runBootSequence() {
+  const MAX_WAIT_MS = 6000;
 
   // two rendered frames means the WebGL scene is genuinely on screen
   const framesPainted = new Promise<void>(resolve => {
@@ -53,8 +40,27 @@ underwaterScene.start();
     return Promise.all(imgs.map(img => img.decode().catch(() => undefined)));
   });
 
-  Promise.all([framesPainted, imagesDecoded]).then(reveal);
-  window.setTimeout(reveal, MAX_WAIT_MS);
+  const siteReady = Promise.race([
+    Promise.all([framesPainted, imagesDecoded]),
+    new Promise(resolve => window.setTimeout(resolve, MAX_WAIT_MS)),
+  ]);
+
+  // The reef is hidden behind the boot screen, so once it has painted it stops
+  // drawing and leaves the machine to the film.
+  let booting = true;
+  framesPainted.then(() => {
+    underwaterScene.paused = booting;
+  });
+
+  Promise.all([intro.run(), siteReady]).then(() => {
+    booting = false;
+    underwaterScene.paused = false;
+    // sound turned on during the film carries on into the site
+    if (introSound) startSiteAudio();
+    document.body.classList.add('ready');
+    // drop the overlay out of the tree once its fade has finished
+    window.setTimeout(() => document.body.classList.add('booted'), 1000);
+  });
 })();
 
 const underwaterAudio = new UnderwaterAudio();
@@ -255,6 +261,14 @@ const updateAudioButton = (playing: boolean) => {
   }
 };
 
+// First start of the site's own sound
+const startSiteAudio = () => {
+  audioInitialized = true;
+  underwaterAudio.start();
+  setAudioPreference(true);
+  updateAudioButton(true);
+};
+
 if (audioButton) {
   audioButton.addEventListener('click', (e) => {
     console.log('[Audio] Button clicked', {
@@ -266,14 +280,20 @@ if (audioButton) {
     });
     e.stopPropagation(); // Don't trigger location click
 
+    // While the logo film is up the button is the film's
+    if (intro.playing) {
+      introSound = !introSound;
+      intro.setSound(introSound);
+      setAudioPreference(introSound);
+      updateAudioButton(introSound);
+      return;
+    }
+
     if (currentSceneType === 'underwater') {
       if (!audioInitialized) {
         // First click initializes audio - start it
         console.log('[Audio] Initializing underwater audio');
-        audioInitialized = true;
-        underwaterAudio.start();
-        setAudioPreference(true);
-        updateAudioButton(true);
+        startSiteAudio();
       } else {
         console.log('[Audio] Toggling underwater audio');
         underwaterAudio.toggle();

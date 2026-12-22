@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Cut the charge and fire film from fire_passes.py's light passes.
 
-    python3 fire_film.py PASSES OUT.mp4 [--sheet SHEET.jpg]
+    python3 fire_film.py PASSES OUT.mp4 [--sheet SHEET.jpg] [--seconds 5|10|15]
 
 The storyboard: pitch dark; the barrel's bars, the stock's bar and the
 magazine charge together; HEAVY PHOTON blinks on letter by letter; every other
 light joins and the whole gun swells; the back light comes up and holds; the
 shot; dark. All the timing is in the block below, in seconds.
+--seconds 10 is the 15 second film with a shorter hold. --seconds 5 brings
+every step closer together, drops none, and blinks each letter the same way.
 """
 import math
 import os
@@ -24,6 +26,17 @@ CHARGE, BAR, STOCK, CELL = .8, .34, .20, .38     # first bar; gaps between barre
 HEAVY, PHOTON, LETTER = 3.75, 4.55, .13          # first letter of each word; gap between letters
 ALL, SURGE, BACK, BACKUP = 5.65, 5.95, 6.25, 1.0  # other lights on; peak of the swell; back light starts, and its rise
 FIRE = 13.6
+TICK, SWELL, WIND = .11, .30, 1.4                # stock ticks' gap; how fast the swell settles; the sound's wind-up before the shot
+LENGTH = sys.argv[sys.argv.index("--seconds") + 1] if "--seconds" in sys.argv else "15"
+assert LENGTH in ("5", "10", "15"), LENGTH
+if LENGTH == "10":
+    END, FIRE, WIND = 10.0, 8.6, 1.3
+if LENGTH == "5":
+    END = 5.0
+    CHARGE, BAR, STOCK, CELL, TICK = .15, .11, .07, .12, .04
+    HEAVY, PHOTON, LETTER = 1.05, 1.36, .06
+    ALL, SURGE, BACK, BACKUP, SWELL = 1.93, 2.10, 2.18, .42, .16
+    FIRE, WIND = 4.2, .8
 SQUEEZE = [0, 0, 1, 1, 2, 3, 3, 3, 3]                 # trigger position in the last frames before the shot
 STEPS = [None, 0, 1, 2, 3, 4, 5]                 # recoil position in each frame from the shot
 GUN = [1.5, 1.0, .34, .10, .02]                  # what is left in the gun's lights, frame by frame
@@ -36,7 +49,7 @@ for i in range(8):
 for i in range(10):
     ON["stock%d" % i] = CHARGE + .12 + i * STOCK
 for i in range(4):
-    ON["tick%d" % i] = CHARGE + .12 + 10 * STOCK + .08 + i * .11
+    ON["tick%d" % i] = CHARGE + .12 + 10 * STOCK + .08 + i * TICK
 for i in range(7):
     ON["mag%d" % i] = CHARGE + .06 + i * CELL
 for i in range(5):
@@ -52,7 +65,7 @@ def surge(t):
     """The swell when every light is on, then a slow breath through the hold."""
     if t < ALL:
         return 1.0
-    s = 1 + 1.15 * (ss((t - ALL) / (SURGE - ALL)) if t < SURGE else math.exp(-((t - SURGE) / .30) ** 1.5))
+    s = 1 + 1.15 * (ss((t - ALL) / (SURGE - ALL)) if t < SURGE else math.exp(-((t - SURGE) / SWELL) ** 1.5))
     return s + .035 * math.sin((t - BACK) * 2.6) * ss((t - BACK) / 1.5)
 
 
