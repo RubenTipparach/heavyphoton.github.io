@@ -1,7 +1,7 @@
 """The classics again, built for depth: round barrels round a live plasma
 cell, armour in layers, chrome HEAVY sunk in a dark bay, PHOTON in neon.
 
-    blender -b --factory-startup -P scifi.py -- kilo|ninety|apex|clairon|fiver OUT [--views hero,front,side] [--samples N] [--scale S] [--save]
+    blender -b --factory-startup -P scifi.py -- fiver|fiverk|leviathan|pulsar|kilo|ninety|apex|clairon OUT [--views hero,front,side] [--samples N] [--scale S] [--save]
 
 bloom.py adds the glow round the lit parts afterwards.
 """
@@ -99,6 +99,20 @@ def materials():
     ln(n.outputs["Fac"], r.inputs[0])
     ln(r.outputs[0], p.inputs["Emission Color"])
     p.inputs["Base Color"].default_value, p.inputs["Emission Strength"].default_value = (0, .02, .04, 1), 2.4
+    # The same plasma as a calm field, bright enough to read black letters on.
+    nt, p, new, ln = nodes("field")
+    tc, mp, n, r = new("TexCoord"), new("Mapping"), new("TexNoise"), new("ValToRGB")
+    mp.inputs["Scale"].default_value = (.35, 1, 2.2)
+    n.inputs["Scale"].default_value, n.inputs["Detail"].default_value, n.inputs["Distortion"].default_value = 1.3, 4, 1.2
+    e = r.color_ramp.elements
+    e[0].position, e[0].color, e[1].position, e[1].color = .34, (0, .17, .62, 1), .68, (.10, .78, 1, 1)
+    ln(tc.outputs["Object"], mp.inputs[0])
+    ln(mp.outputs[0], n.inputs["Vector"])
+    ln(n.outputs["Fac"], r.inputs[0])
+    ln(r.outputs[0], p.inputs["Emission Color"])
+    p.inputs["Base Color"].default_value, p.inputs["Emission Strength"].default_value = (0, .02, .04, 1), 1.25
+    nt, p, new, ln = nodes("jet")
+    p.inputs["Base Color"].default_value, p.inputs["Roughness"].default_value, p.inputs["Metallic"].default_value = (.004, .005, .008, 1), .38, 0
     # A cheap clear sleeve: see through face on, mirror at the rim.
     nt, p, new, ln = nodes("sleeve")
     tr, gl, fr, mx = new("BsdfTransparent"), new("BsdfGlossy"), new("Fresnel"), new("MixShader")
@@ -107,7 +121,7 @@ def materials():
     ln(tr.outputs[0], mx.inputs[1])
     ln(gl.outputs[0], mx.inputs[2])
     ln(mx.outputs[0], nt.nodes["Material Output"].inputs[0])
-    for k, c, s in (("neon", (.0, .50, 1), 2.1), ("strip", (.0, .42, 1), 2.2), ("ember", (1, .16, .01), 2.2), ("bar_c", (.0, .30, .8), .8), ("bar_o", (1, .16, .02), .7)):
+    for k, c, s in (("neon", (.0, .50, 1), 2.1), ("strip", (.0, .42, 1), 2.2), ("ember", (1, .16, .01), 2.2), ("spark", (.45, .88, 1), 5), ("bar_c", (.0, .30, .8), .8), ("bar_o", (1, .16, .02), .7)):
         nt, p, new, ln = nodes(k)
         p.inputs["Base Color"].default_value, p.inputs["Emission Color"].default_value, p.inputs["Emission Strength"].default_value = (0, 0, 0, 1), (*c, 1), s
 
@@ -264,12 +278,12 @@ def emitter(x, z, r, l=2.6, n=4, mat="hull", tip="white"):
     lathe("hoop", [(x + l * .66, r * .84), (x + l * .66, r * 1.2, .03), (x + l * .74, r * 1.2, .03), (x + l * .74, r * .84)], "chrome", "body", at=(0, 0, z), segs=96, closed=True)
 
 
-def guard(x0, x1, z, r, n=11, key="PHOTON", half=.44):
+def guard(x0, x1, z, r, n=11, key="PHOTON", half=.44, pad=.4):
     """A word's shroud: side shields over the cell, open above and below."""
     cell(x0, x1, z, r, n)
     for s in (-1, 1):
         cast("shield", oct_(x0 + .12, x1 - .12, z - half - .16, z + half + .16, .18), .13, .07, D, y=s * r * .98)
-    bay(key, x0 + .4, x1 - .4, z - half, z + half, r * .98 + .13, *(("silver", None) if key == "HEAVY" else ("neon", "silver")), rim=.1, led="strip" if key == "HEAVY" else None, deep=.07)
+    bay(key, x0 + pad, x1 - pad, z - half, z + half, r * .98 + .13, *(("silver", None) if key == "HEAVY" else ("neon", "silver")), rim=.1, led="strip" if key == "HEAVY" else None, deep=.07)
 
 
 def magazine(pts, core, hw=.25):
@@ -435,50 +449,218 @@ def clairon():
     emitter(6.15, .72, .52, 3.1)
 
 
-def fiver():
-    """MP5."""
-    z = .85
-    cast("receiver", [(-3.0, .1), (-3.0, 1.35), (-2.5, 1.85), (2.5, 1.85), (2.85, 1.5), (2.85, .1)], .55, .16, D, ch2=.22)
-    bay("HEAVY", -2.6, 2.5, .36, 1.5, .54)
-    shell("lower", [(-2.95, .2), (2.8, .2), (2.8, -.2), (2.55, -1.0), (1.3, -1.0), (.95, -1.1), (-.5, -1.2), (-.9, -1.0), (-1.75, -.75), (-2.95, -.2)], .39, "plating", "dark", ch=.08, holes=[[(.85, -.22, .08), (-.55, -.22, .08), (-.7, -.85, .12), (.7, -.76, .12)]])
-    grip((-1.28, -.68), (-1.78, -2.7))
-    lg.trig(-.1, -.22, .5)
-    cast("well", [(1.2, -.3), (2.7, -.3), (2.6, -1.15), (1.3, -1.15)], .46, .08, D, "dark")
-    inlay([(1.45, -.5), (2.4, -.5), (2.38, -.63), (1.45, -.63)], .46, "ember")
-    shell("mag", [(1.35, -1.0), (2.5, -1.0), (2.68, -1.75), (3.1, -2.6), (3.85, -3.4), (2.95, -4.15), (2.05, -3.15), (1.55, -2.05)], .25, D, "dark", ch=.05,
-          holes=[[(1.62, -1.35), (2.28, -1.35), (2.45, -1.95), (2.85, -2.72), (3.45, -3.38), (2.96, -3.8), (2.25, -2.98), (1.8, -2.0)]])
-    plate("charge", [(1.62, -1.35), (2.28, -1.35), (2.45, -1.95), (2.85, -2.72), (3.45, -3.38), (2.96, -3.8), (2.25, -2.98), (1.8, -2.0)], .14, "arc", "glow", bevel=0)
-    for a, b in (((1.66, -1.68), (2.38, -1.62)), ((1.76, -2.02), (2.5, -1.88)), ((1.96, -2.42), (2.68, -2.2)), ((2.2, -2.82), (2.9, -2.56)), ((2.5, -3.2), (3.16, -2.88))):
-        plate("bar", [(a[0] - .06, a[1] + .04), (b[0] + .06, b[1] + .04), (b[0] + .06, b[1] - .04), (a[0] - .06, a[1] - .04)], .2, "chrome", "body", bevel=.02, segs=2)
-    guard(3.1, 7.4, z, .66, 10, half=.42)
-    collar(2.75, 3.2, z, .82)
-    collar(7.3, 7.85, z, .84, "white")
-    lathe("tube", [(2.6, 0), (2.6, .24, .06), (8.2, .24, .06), (8.2, 0)], "hull", at=(0, 0, 1.85), segs=64)
-    for x in (3.4, 5.2, 7.0):
-        lathe("clip", [(x, .2), (x, .3, .03), (x + .25, .3, .03), (x + .25, .2)], "chrome", at=(0, 0, 1.85), segs=64, closed=True)
-    lathe("tl", [(5.6, .246), (6.8, .246)], "strip", "glow", at=(0, 0, 1.85), segs=48)
-    lathe("lever", [(0, .09), (.62, .09, .03), (.66, .15, .04), (.9, .15, .05), (.9, 0)], "chrome", at=(3.9, -.1, 1.9), axis="Y", segs=32).matrix_world = Matrix.Translation((4.2, 0, 1.92)) @ Matrix.Rotation(-pi / 2 + .5, 4, "Z")
-    torus("hood", 7.9, .34, .075, "chrome", squash=2.2, at=(0, 0, 2.45), segs=64)
-    plate("post", [(7.86, 2.05), (7.94, 2.05), (7.94, 2.5), (7.86, 2.5)], .035, "ember", "glow", bevel=0)
-    cast("block", [(7.55, 1.6), (7.65, 2.2), (8.15, 2.2), (8.25, 1.6)], .2, .05, D, "dark")
-    holo(-1.6, 1.8)
-    cast("belly", [(2.7, .12), (7.4, .12), (7.0, -.25), (5.0, -.3), (4.6, -.6), (3.1, -.6), (2.7, -.4)], .33, .08, "plating", "dark")
-    inlay([(3.2, -.2), (4.5, -.2), (4.4, -.36), (3.2, -.36)], .33, "strip")
-    pipe(2.9, 7.4, .1, .48, .09, n=3)
-    for q in (1.3, .55):
-        pipe(-5.9, -2.8, q, .28, .1)
-    cast("stock", [(-6.6, 1.65), (-5.7, 1.65), (-5.4, 1.3), (-5.4, .0), (-5.7, -1.3), (-6.6, -1.5)], .42, .12, D, "dark", ch2=.16)
-    cast("pad", [(-6.55, 1.75), (-6.9, 1.6), (-6.9, -1.45), (-6.55, -1.6)], .44, .08, "white")
-    inlay([(-6.35, 1.2), (-5.7, 1.2), (-5.7, 1.05), (-6.35, 1.05)], .42, "strip")
-    inlay([(-6.35, .8), (-5.7, .8), (-5.7, -.6), (-6.35, -.8)], .42, "pit", "void", .02)
-    cast("cap", [(-3.35, 1.7), (-2.85, 1.7), (-2.85, .2), (-3.35, .2)], .46, .08, "raw")
-    cable([(-2.7, .5, .1), (-3.4, .5, -.25), (-4.6, .4, -.1), (-5.5, .3, .1)], .06)
-    cable([(2.6, .5, -.2), (3.1, .6, -.45), (3.8, .5, -.4)], .06, "wire")
-    emitter(7.8, z, .54, 2.7, 3)
+def px(*pts):
+    """Points off the MP5K reference photo (1400 x 1000), into gun units."""
+    return [((p[0] - 935) / 80, (415 - p[1]) / 80) + tuple(p[2:]) for p in pts]
+
+
+def stub(x, z, r, l):
+    """A short muzzle: hoop, three stub prongs and the bare core."""
+    lathe("neck", [(x, r * 1.1), (x + .12, r * 1.1, .03), (x + .2, r * .72, .03), (x + l * .55, r * .72, .02), (x + l * .55, 0)], "raw", "dark", at=(0, 0, z), segs=96)
+    for i in range(2):
+        torus("nr", x + .3 + i * .14, r * .76, .035, "chrome", "body", at=(0, 0, z))
+    lathe("core", [(x + l * .5, r * .42), (x + l * .96, r * .3), (x + l, 0)], "neon", "glow", at=(0, 0, z), segs=48)
+    lathe("hoop", [(x + l * .58, r * .8), (x + l * .58, r * 1.05, .03), (x + l * .74, r * 1.05, .03), (x + l * .74, r * .8)], "chrome", "body", at=(0, 0, z), segs=96, closed=True)
+    fins(3, [(x + l * .5, r * .56), (x + l * .5, r * .98), (x + l * .9, r * .9), (x + l * 1.05, r * .62), (x + l * .98, r * .52)], r * .2, "white", z, pi / 3)
+
+
+def fiver(stocked=True):
+    """MP5K, drawn over a photo of one so the proportions are the real gun's."""
+    z = .73
+    cast("receiver", px((628, 418), (628, 318), (650, 297), (930, 297), (948, 312), (948, 418)), .56, .1, D, ch2=.2)
+    bay("HEAVY", -3.70, -.13, .20, 1.27, .55, rim=.11)
+    shell("lower", px((632, 408), (1018, 408), (1018, 474), (930, 508), (912, 512), (868, 592), (782, 592), (745, 566), (690, 520), (655, 466), (632, 446)), .4, "plating", "dark", ch=.07,
+          holes=[px((786, 516, .1), (888, 516, .1), (856, 578, .12), (790, 578, .15), (768, 548, .12))])
+    inlay(px((735, 428), (866, 428), (866, 436), (735, 436)), .4, "ember")
+    for s in (-1, 1):
+        x, q = px((768, 462))[0]
+        at_side(lathe("dial", [(0, .24), (.08, .24, .03), (.1, .17, .02), (.05, .15), (.05, 0)], "raw", "dark", segs=48), x, q, .4, s)
+        at_side(lathe("dot", [(.03, .13), (.08, .1, .02), (.08, 0)], "ember", "glow", segs=32), x, q, .4, s)
+    inlay(px((800, 455), (905, 455), (905, 464), (800, 464)), .4, "strip")
+    inlay(px((800, 474), (880, 474), (880, 492), (800, 492)), .4, "pit", "void", .02)
+    grip(px((722, 512))[0], px((654, 662))[0])
+    lg.trig(*px((797, 510))[0], .74)
+    cast("well", px((922, 410), (1020, 410), (1016, 480), (944, 508)), .46, .06, D, "dark")
+    inlay(px((946, 440), (1000, 440), (998, 452), (948, 452)), .46, "ember")
+    L = [(947, 496), (962, 560), (988, 632), (1022, 712), (1060, 796)]
+    R = [(1014, 474), (1026, 530), (1050, 602), (1082, 680), (1116, 768)]
+    shell("mag", px(*L, *R[::-1]), .27, D, "dark", ch=.05, holes=[px((966, 520), (980, 572), (1005, 640), (1036, 712), (1064, 768), (1093, 754), (1064, 684), (1034, 612), (1012, 546), (1003, 508))])
+    plate("charge", px((966, 520), (980, 572), (1005, 640), (1036, 712), (1064, 768), (1093, 754), (1064, 684), (1034, 612), (1012, 546), (1003, 508)), .15, "arc", "glow", bevel=0)
+    for a, b in (((970, 541), (1012, 526)), ((982, 580), (1024, 564)), ((997, 620), (1040, 602)), ((1013, 660), (1057, 641)), ((1031, 700), (1074, 680)), ((1048, 738), (1088, 718))):
+        plate("bar", px((a[0] - 4, a[1] - 3), (b[0] + 4, b[1] - 3), (b[0] + 4, b[1] + 3), (a[0] - 4, a[1] + 3)), .22, "chrome", "body", bevel=.02, segs=2)
+    cast("foot", px((1050, 782), (1112, 752), (1121, 774), (1062, 804)), .32, .04, "white")
+    # PHOTON's cell stands where the handguard does and is no longer than it.
+    guard(.22, 3.72, z, .60, 9, half=.42, pad=.26)
+    collar(-.02, .34, z, .74)
+    collar(3.60, 4.0, z, .75, "white")
+    lathe("tube", [(-.1, 0), (-.1, .13, .04), (3.75, .13, .04), (3.75, 0)], "hull", at=(0, 0, 1.44), segs=48)
+    for x in (.5, 1.75, 2.95):
+        lathe("clip", [(x, .1), (x, .18, .02), (x + .16, .18, .02), (x + .16, .1)], "chrome", at=(0, 0, 1.44), segs=48, closed=True)
+    lathe("lit", [(2.05, .134), (2.8, .134)], "strip", "glow", at=(0, 0, 1.44), segs=48)
+    cast("belly", px((1010, 408), (1255, 408), (1258, 470), (1232, 470), (1226, 428), (1010, 430)), .34, .05, "plating", "dark")
+    pipe(.4, 3.6, .1, .44, .07, n=2)
+    x, q = px((1136, 424))[0]
+    lathe("fore", [(0, 0), (0, .40, .04), (-.35, .40, .1), (-.9, .33, .3), (-1.35, .39, .05), (-1.42, .34), (-1.5, .34), (-1.54, .41, .02), (-1.66, .41, .02), (-1.7, .34), (-1.78, .34), (-1.82, .41, .02), (-1.94, .41, .02), (-1.98, .36), (-2.0, .42, .03), (-2.17, .42, .05), (-2.17, 0)], "poly", "dark", at=(x, 0, q), axis="Z", segs=64)
+    for d in (-1.46, -1.74):
+        lathe("fl", [(d - .035, .352), (d + .035, .352)], "strip", "glow", at=(x, 0, q), axis="Z", segs=64)
+    # Sights: the drum at the back, the hooded post at the front.
+    x, q = px((690, 284))[0]
+    for s in (-1, 1):
+        at_side(lathe("drum", [(0, .27), (.16, .27, .04), (.2, .2, .02), (.14, .17), (.14, 0)], "raw", "body", segs=10, smooth=20), x, q, 0, s)
+        at_side(lathe("dl", [(.1, .15), (.17, .1, .02), (.17, 0)], "strip", "glow", segs=32), x, q, 0, s)
+    cast("base", px((655, 300), (662, 288), (722, 288), (730, 300)), .2, .03, D, "dark")
+    cast("post", px((1216, 300), (1222, 270), (1246, 270), (1252, 300)), .16, .03, D, "dark")
+    torus("hood", px((1234, 0))[0][0], .24, .055, "chrome", squash=2.2, at=(0, 0, px((0, 262))[0][1]), segs=48)
+    cast("needle", px((1231, 280), (1231, 258), (1237, 258), (1237, 280)), .03, .005, "ember", "glow")
+    cable([(-.3, .46, -.35), (.3, .56, -.3), (1.0, .5, -.05), (1.5, .42, .06)], .05, "wire")
+    stub(3.98, z, .42, .98)
+    cast("hinge", px((588, 296), (630, 296), (630, 458), (588, 458)), .42, .06, "raw")
+    for i in range(5):
+        y = 322 + i * 17
+        cast("tooth", px((580, y), (596, y), (596, y + 9), (580, y + 9)), .3, .02, "chrome")
+    if not stocked:
+        cast("cap", px((556, 312), (592, 300), (592, 452), (556, 440)), .46, .08, "white", ch2=.14)
+        inlay(px((564, 345), (582, 345), (582, 410), (564, 410)), .46, "strip")
+        return
+    shell("stock", px((90, 362), (552, 356), (596, 362), (596, 420), (552, 420), (392, 424), (150, 582), (108, 596), (90, 592)), .3, D, "dark", ch=.08, holes=[px((142, 408, .08), (258, 408, .08), (274, 420, .08), (264, 434, .08), (164, 506, .08), (142, 510, .08))])
+    cast("pad", px((80, 372), (90, 358), (124, 358), (128, 588), (104, 604), (86, 600)), .4, .06, "white", ch2=.12)
+    cast("cheek", px((160, 366), (172, 348), (400, 348), (424, 366)), .27, .05, "white")
+    inlay(px((160, 384), (400, 384), (392, 394), (160, 394)), .3, "strip")
+    inlay(px((440, 380), (540, 380), (540, 404), (426, 404)), .3, "pit", "void", .02)
+    for i in range(4):
+        inlay(px((450 + i * 22, 384), (462 + i * 22, 384), (456 + i * 22, 400), (444 + i * 22, 400)), .315, "strip")
+    inlay(px((384, 416), (398, 416), (166, 568), (150, 570)), .3, "ember", "glow", .015)
+    cable([(-3.75, .42, -.35), (-4.4, .42, -.4), (-5.2, .34, -.2), (-5.9, .26, .1)], .05)
+
+
+def fiverk():
+    """The same gun with the stock off."""
+    fiver(False)
+
+
+def field(key, x0, x1, z0, z1, y, rim=.1, deep=.09):
+    """PHOTON in black on live plasma, framed."""
+    for s in (-1, 1):
+        plate("fld", oct_(x0 - .04, x1 + .04, z0 - .04, z1 + .04, .1), .03, "field", "glow", bevel=0, y=s * y)
+        plate("frame", oct_(x0 - rim, x1 + rim, z0 - rim, z1 + rim, .2), deep, "plating", "body", bevel=.03, segs=2, y=s * y, holes=[oct_(x0, x1, z0, z1, .12)])
+    m = .15 * (z1 - z0)
+    letters(key, x0 + m * 1.4, x1 - m * 1.4, z0 + m, z1 - m, y + deep * .8, "jet", "silver")
+
+
+def bolt(a, b, y, seed, r=.028):
+    """A thread of lightning between two points."""
+    rnd = __import__("random").Random(seed)
+    pts = []
+    for i in range(8):
+        t, w = i / 7, .08 * (0 < i < 7)
+        pts.append((a[0] + (b[0] - a[0]) * t + rnd.uniform(-w, w), y + rnd.uniform(-w, w) * .7, a[1] + (b[1] - a[1]) * t + rnd.uniform(-w, w) * .4))
+    tube("bolt", pts, r, "spark", "glow")
+
+
+def leviathan():
+    """Fork cannon: a reactor at the back, PHOTON hung in the plasma between
+    two long tines, lightning where they close."""
+    cast("body", [(-3.3, -.35), (-3.3, 1.45), (-2.6, 2.1), (1.95, 2.1), (2.75, 1.6), (2.75, -.5), (2.1, -.95), (-2.5, -.85)], .64, .16, D, ch2=.26)
+    bay("HEAVY", -2.6, 2.2, .3, 1.55, .63)
+    inlay([(-2.3, 1.93), (1.75, 1.93), (1.9, 1.8), (-2.45, 1.8)], .56, "strip")
+    inlay([(-2.3, -.12), (.4, -.12), (.2, -.42), (-2.1, -.42)], .64, "pit", "void", .02)
+    for i in range(6):
+        inlay([(-2.1 + i * .38, -.17), (-1.9 + i * .38, -.17), (-2.0 + i * .38, -.37), (-2.2 + i * .38, -.37)], .655, "ember" if i == 5 else "strip")
+    cast("cowl", [(1.35, 2.15), (1.75, 2.25), (3.3, 2.25), (3.75, 1.85), (3.1, 1.75), (2.7, 1.45), (2.7, -.35), (3.1, -.7), (2.9, -1.05), (1.9, -1.05), (2.25, -.5), (2.25, 1.65)], .7, .12, "white", ch2=.18)
+    # The reactor, a wheel standing across the gun.
+    cx, cz = -4.35, .6
+    for s in (-1, 1):
+        at_side(lathe("tyre", [(0, 1.02), (0, 1.5), (.4, 1.5, .08), (.56, 1.34, .06), (.56, 1.08, .04), (.4, 1.02)], D, "dark", segs=96, smooth=25), cx, cz, 0, s)
+        at_side(lathe("glow", [(.2, 1.03), (.26, .8), (.2, .5)], "arc", "glow", segs=96), cx, cz, 0, s)
+        at_side(lathe("rimr", [(.55, 1.12), (.62, 1.12, .02), (.62, 1.2, .02), (.55, 1.2)], "strip", "glow", segs=96), cx, cz, 0, s)
+        at_side(lathe("hub", [(.1, .56), (.5, .52, .06), (.66, .36, .05), (.66, .24, .03), (.52, .2), (.52, 0)], "chrome", "body", segs=96), cx, cz, 0, s)
+        at_side(lathe("eye", [(.5, .19), (.6, .13, .03), (.62, 0)], "neon", "glow", segs=48), cx, cz, 0, s)
+        for i in range(8):
+            a = i * pi / 4 + pi / 8
+            tube("spoke", [(cx + q * math.cos(a), s * y, cz + q * math.sin(a)) for q, y in ((.42, .42), (.75, .48), (1.12, .42))], .06, "chrome")
+            at_side(lathe("rb", [(.5, .06), (.62, .06, .015), (.62, 0)], "chrome", "dark", segs=12), cx + 1.3 * math.cos(a + .39), cz + 1.3 * math.sin(a + .39), 0, s)
+    for i in range(10):
+        a = math.radians(70 + i * 24.5)
+        o = plate("cog", [(1.42, -.13), (1.74, -.09), (1.74, .09), (1.42, .13)], .3, "raw", "dark", bevel=.03, segs=2)
+        o.matrix_world = Matrix.Translation((cx, 0, cz)) @ Matrix.Rotation(-a, 4, "Y")
+    cast("mount", [(-3.6, 1.5), (-3.1, 1.75), (-3.1, -.6), (-3.6, -.35)], .44, .06, "raw", "dark")
+    # Tines, their conductors, and the field between.
+    cast("tineT", [(2.5, 1.5), (2.5, 2.1), (7.9, 2.1), (9.9, 1.12), (9.8, .98), (8.0, 1.46)], .46, .12, D, ch2=.2)
+    cast("tineB", [(2.5, -.3), (8.0, -.26), (9.8, .22), (9.9, .08), (7.8, -.92), (5.0, -.92), (4.4, -1.3), (2.4, -1.3)], .46, .12, D, ch2=.2)
+    cast("capT", [(3.7, 2.02), (3.9, 2.32), (7.2, 2.32), (8.4, 1.72), (8.0, 1.62), (7.1, 2.02)], .36, .08, "white", ch2=.12)
+    cast("capB", [(5.3, -.86), (5.7, -1.12), (7.4, -1.12), (8.5, -.62), (8.0, -.55), (7.3, -.86)], .36, .08, "white", ch2=.12)
+    for s in (1, -1):
+        w = (lambda v: v) if s > 0 else (lambda v: 1.2 - v)
+        inlay([(3.7, w(1.86)), (7.5, w(1.86)), (7.7, w(1.75)), (3.7, w(1.75))], .46, "strip")
+        lathe("rod", [(2.6, 0), (2.6, .085), (8.5, .085, .03), (8.5, 0)], "chrome", at=(0, 0, w(1.36)), segs=32)
+        for i in range(9):
+            lathe("node", [(3.2 + i * .62, .08), (3.2 + i * .62, .15, .03), (3.36 + i * .62, .15, .03), (3.36 + i * .62, .08)], "raw", "dark", at=(0, 0, w(1.36)), segs=32, closed=True)
+        fins(1, [(8.7, w(1.2) - .6), (9.0, w(1.3) - .6), (9.75, w(1.06) - .6), (9.55, w(.9) - .6)], .2, "chrome", .6)
+    for s in (-1, 1):
+        plate("fieldp", [(2.7, .0), (2.7, 1.2), (8.1, 1.2), (9.0, .6), (8.1, .0)], .03, "field", "glow", bevel=0, y=s * .2)
+    letters("PHOTON", 3.25, 7.95, .13, 1.07, .30, "jet", "silver", h=.1)
+    lathe("lance", [(8.2, .16), (9.4, .10), (10.3, 0)], "neon", "glow", at=(0, 0, .6), segs=48)
+    for i, (a, b) in enumerate((((8.75, 1.18), (9.35, .66)), ((8.95, .02), (9.6, .56)))):
+        for y in (-.14, .14):
+            bolt(a, b, y, i * 2 + (y > 0), .015)
+    # Below and above.
+    shell("frame", [(-2.9, -.7), (2.3, -.8), (1.8, -1.75), (-.1, -1.9), (-.6, -1.6), (-1.5, -1.45), (-2.8, -1.2)], .38, "plating", "dark", ch=.09, holes=[[(1.5, -1.0, .1), (-.1, -1.0, .1), (-.25, -1.5, .12), (1.25, -1.42, .12)]])
+    grip((-1.0, -1.25), (-1.55, -3.15))
+    lg.trig(.45, -.98, .48)
+    shell("handle", [(-1.9, 2.0), (-1.3, 2.95), (-1.0, 3.1), (2.0, 3.1), (2.5, 2.95), (3.4, 2.0)], .2, D, "dark", ch=.06, holes=[[(-1.15, 2.22, .08), (-.8, 2.7, .1), (1.9, 2.7, .1), (2.45, 2.22, .08)]])
+    inlay([(-.8, 2.96), (1.9, 2.96), (2.0, 2.86), (-.88, 2.86)], .2, "strip")
+    spine(-.9, 2.0, 3.06, 20, .16)
+    pipe(-3.2, 2.2, -.66, .6, .12, n=4)
+    cable([(-4.0, .5, 1.7), (-3.3, .72, 2.0), (-2.5, .6, 1.95)], .08, "wire")
+    cable([(-4.1, .5, -.6), (-3.4, .66, -1.0), (-2.6, .6, -.75)], .08)
+    cable([(1.8, .62, -.75), (2.7, .8, -1.25), (3.6, .6, -1.15), (4.2, .46, -.8)], .07, "wire")
+
+
+def pulsar():
+    """Pulse rifle: a swept shell, a lit chamber, rings floating on the beam."""
+    z = .92
+    cast("shell", [(-6.0, .7), (-5.2, 1.6), (-4.3, 1.98), (1.9, 1.98), (2.6, 1.55), (2.6, .15), (-3.0, .15), (-3.7, .5)], .58, .15, D, ch2=.24)
+    bay("HEAVY", -2.85, 2.2, .42, 1.62, .57)
+    cast("crest", [(-6.35, .95), (-5.5, 1.85), (-4.5, 2.25), (.6, 2.25), (1.5, 1.95), (-4.2, 1.95), (-5.1, 1.55), (-5.9, .68)], .44, .09, "white", ch2=.16)
+    inlay([(-5.0, 1.36), (-3.35, 1.36), (-3.35, 1.2), (-5.2, 1.2)], .55, "strip")
+    inlay([(-5.35, 1.04), (-3.35, 1.04), (-3.35, .9), (-5.5, .9)], .55, "strip")
+    shell("frame", [(-6.3, .75), (-3.9, .6), (-3.1, .25), (2.7, .25), (2.7, -.4), (1.85, -1.05), (1.2, -1.6), (-.4, -1.72), (-.95, -1.4), (-1.75, -1.15), (-3.2, -1.05), (-5.4, -1.9), (-6.3, -1.7)], .38, "plating", "dark", ch=.1,
+          holes=[[(-2.1, -.22, .12), (-3.0, -.22, .12), (-3.8, .12, .12), (-5.75, .2, .12), (-5.75, -1.25, .15), (-3.2, -.6, .12), (-2.2, -.72, .12)],
+                 [(1.5, -.22, .12), (-.3, -.22, .12), (-.45, -1.25, .15), (.95, -1.18, .15), (1.55, -.72, .12)]])
+    grip((-1.05, -.85), (-1.7, -2.85))
+    lg.trig(.15, -.22, .62)
+    cast("pad", [(-6.25, 1.0), (-6.6, .8), (-6.6, -1.7), (-6.25, -1.9)], .42, .07, "white")
+    # The power cell, bare inside the open stock.
+    lathe("cellc", [(-5.6, .24), (-3.4, .24)], "arc", "glow", at=(0, 0, -.32), segs=48)
+    lathe("cells", [(-5.6, .3), (-3.4, .3)], "sleeve", "none", at=(0, 0, -.32), segs=64)
+    for x in (-5.72, -4.62, -3.6):
+        lathe("cap", [(x, .2), (x, .36, .04), (x + .24, .36, .04), (x + .24, .2)], "chrome", at=(0, 0, -.32), segs=48, closed=True)
+    # Chamber.
+    cell(2.8, 7.0, z, .74, 13)
+    collar(2.45, 2.95, z, .92)
+    collar(6.85, 7.35, z, .90, "white")
+    for s in (-1, 1):
+        cast("shield", oct_(2.95, 6.85, z - .62, z + .62, .18), .13, .07, D, y=s * .73)
+    field("PHOTON", 3.25, 6.55, z - .47, z + .47, .86)
+    cast("spar", [(1.9, 1.92), (2.6, 1.72), (7.6, 1.78), (10.2, 1.66), (9.5, 1.98), (7.4, 2.12), (2.4, 2.12)], .3, .07, D, "dark", ch2=.12)
+    inlay([(3.0, 2.0), (7.3, 2.0), (7.5, 1.91), (3.0, 1.91)], .3, "strip")
+    cast("keel", [(2.4, .16), (7.6, .10), (10.2, .18), (9.4, -.14), (7.4, -.3), (5.2, -.3), (4.6, -.82), (2.4, -.82)], .34, .08, D, "dark", ch2=.14)
+    cast("fang", [(7.3, -.24), (9.3, -.1), (10.35, .22), (9.2, -.34), (7.6, -.52)], .2, .05, "white")
+    cast("brow", [(7.3, 2.06), (9.4, 1.92), (10.35, 1.62), (9.3, 2.16), (7.6, 2.34)], .2, .05, "white")
+    inlay([(2.8, -.34), (4.4, -.34), (4.2, -.56), (2.8, -.56)], .34, "ember")
+    pipe(2.8, 7.0, .06, .52, .1, n=3)
+    # The beam and its rings, held by nothing.
+    lathe("beam", [(7.2, .2), (9.6, .12), (10.9, 0)], "neon", "glow", at=(0, 0, z), segs=64)
+    for x, q in ((7.8, .66), (8.6, .57), (9.35, .48)):
+        lathe("ring", [(x, q - .15), (x, q, .03), (x + .24, q, .03), (x + .24, q - .15)], "white", "body", segs=8, closed=True, smooth=15).matrix_world = Matrix.Translation((0, 0, z)) @ Matrix.Rotation(pi / 8, 4, "X")
+        lathe("ringl", [(x + .05, q - .155), (x + .19, q - .155)], "strip", "glow", segs=8, smooth=15).matrix_world = Matrix.Translation((0, 0, z)) @ Matrix.Rotation(pi / 8, 4, "X")
+    cable([(2.2, .5, -.2), (2.8, .7, -.5), (3.7, .56, -.35)], .06, "wire")
+    cable([(-3.2, .46, .3), (-3.8, .5, .0), (-4.6, .34, -.1)], .06)
 
 
 GUNS = {"kilo": (shrunk(kilo), (1.4, 0, -.05), 11.6, -2.35), "ninety": (shrunk(ninety), (.65, 0, .1), 9.0, -1.8), "apex": (shrunk(apex), (1.8, 0, -.25), 12.0, -2.5),
-        "clairon": (shrunk(clairon), (1.0, 0, 0), 10.4, -2.1), "fiver": (shrunk(fiver), (1.3, 0, -.35), 11.6, -2.7)}
+        "clairon": (shrunk(clairon), (1.0, 0, 0), 10.4, -2.1), "fiver": (shrunk(fiver), (-1.5, 0, -.72), 11.0, -3.1), "fiverk": (shrunk(fiverk), (.05, 0, -.62), 10.0, -3.1),
+        "leviathan": (shrunk(leviathan), (1.3, 0, .05), 10.8, -2.25), "pulsar": (shrunk(pulsar), (1.15, 0, -.1), 11.4, -2.05)}
 
 
 def main():
@@ -499,6 +681,25 @@ def main():
     sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure = "Khronos PBR Neutral", "None", .2
     for v in opt("--views", "hero").split(","):
         res = (int(1600 * k), int(800 * k))
+        if v == "trace":
+            # Square on at a photo's own scale, for laying over it: --map gives
+            # pixels a unit and the pixel where x = 0, z = 0 falls, in 1400 x 1000.
+            q, px, py = [float(n) for n in opt("--map", "80,935,415").split(",")]
+            for o in sc.objects:
+                o.hide_render = o.hide_render or o.get("id") == "stage"
+            r.film_transparent = True
+            c.samples = 8
+            at = ((700 - px) / q * .6, 0, (py - 500) / q * .6)
+            cyber._camera(sc, (at[0], -40, at[2]), at, 70, 1400 / q * .6, (1400, 1000))
+            r.filepath = os.path.join(out, name + "_trace.png")
+            bpy.ops.render.render(write_still=True)
+            print("OK", name, v, flush=True)
+            r.film_transparent = False
+            c.samples = int(opt("--samples", 32))
+            for o in sc.objects:
+                if o.get("id") == "stage":
+                    o.hide_render = False
+            continue
         dr = {"hero": (.50, -.84, .20), "front": (.86, -.50, .10), "side": (0, -1, .04)}[v]
         lens = {"hero": 50, "front": 42, "side": 85}[v]
         d = span * lens / 36 * {"hero": 1.02, "front": 1.12 if name == "ninety" else .92, "side": 1.06}[v]

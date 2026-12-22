@@ -107,9 +107,12 @@ script, so remixing a concept is a one-line edit away.
 New guns for the logo, designed as 3D objects first; the silhouette is then
 traced from the model rather than drawn.
 
-**Current round: `raygun3d/scifi.py`, in `raygun3d/out/scifi/`.** The five
-classics below rebuilt for depth: a plasma cell wound in coils, layered armour,
-round barrels, HEAVY in polished silver on a dark bay and PHOTON in neon.
+**Current picks: Fiver, Leviathan and Pulsar, in `raygun3d/out/scifi/`.** All
+from `raygun3d/scifi.py`: plasma cells wound in coils, layered armour, HEAVY in
+polished silver on a dark bay. Fiver is drawn over a photo of an MP5K so its
+proportions are the real gun's, and `fiverk` is the same gun with the stock
+off. The `trace` view renders a gun square on at a photo's scale, to lay over
+it. Ninety, Kilo, Apex and Clairon come from the same script.
 `raygun3d/bloom.py` adds the glow to the renders. No flat cuts yet: they get
 traced once a gun is picked.
 
