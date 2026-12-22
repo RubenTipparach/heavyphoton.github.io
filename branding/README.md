@@ -107,7 +107,13 @@ script, so remixing a concept is a one-line edit away.
 New guns for the logo, designed as 3D objects first; the silhouette is then
 traced from the model rather than drawn.
 
-**Current round: sci-fi classics, in `raygun3d/out/classics/`.**
+**Current round: `raygun3d/scifi.py`, in `raygun3d/out/scifi/`.** The five
+classics below rebuilt for depth: a plasma cell wound in coils, layered armour,
+round barrels, HEAVY in polished silver on a dark bay and PHOTON in neon.
+`raygun3d/bloom.py` adds the glow to the renders. No flat cuts yet: they get
+traced once a gun is picked.
+
+**The round before: sci-fi classics, in `raygun3d/out/classics/`.**
 `raygun3d/classics.py` models five guns on famous outlines: Kilo (M4), Ninety
 (P90), Apex (APC9), Clairon (FAMAS) and Fiver (MP5). HEAVY is on the body and
 PHOTON is on the part that became the photon chamber. `raygun3d/silhouette.py`
