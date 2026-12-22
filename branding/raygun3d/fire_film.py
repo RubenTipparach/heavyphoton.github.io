@@ -12,11 +12,12 @@ import math
 import os
 import subprocess
 import sys
-import wave
 from multiprocessing import Pool
 
 import cv2
 import numpy as np
+
+import film_sound
 
 FPS, END = 30, 15.0
 CHARGE, BAR, STOCK, CELL = .8, .34, .20, .38     # first bar; gaps between barrel bars, stock steps, magazine cells
@@ -173,69 +174,6 @@ def frame(n):
     return np.clip(o, 0, 255).round().astype(np.uint8)
 
 
-# ---- sound -------------------------------------------------------------------
-
-def sound(path):
-    sr = 48000
-    n = int(END * sr)
-    t = np.arange(n) / sr
-    rng = np.random.default_rng(3)
-    env = lambda t0, a, d: np.where(t < t0, 0, np.minimum((t - t0) / a, 1) * np.exp(-np.maximum(t - t0 - a, 0) / d))
-
-    def band(x, lo, hi):
-        F = np.fft.rfft(x)
-        q = np.fft.rfftfreq(len(x), 1 / sr)
-        return np.fft.irfft(F * (1 / (1 + (lo / np.maximum(q, 1)) ** 4)) * (1 / (1 + (q / hi) ** 4)), len(x))
-    noise = band(rng.standard_normal(n), 30, 16000)
-    sine = lambda f: np.sin(2 * np.pi * np.cumsum(np.broadcast_to(f, (n,))) / sr)
-    prog = np.clip((t - CHARGE) / (8 * BAR), 0, 1)
-    alive = (t < FIRE) * np.clip((t - CHARGE) / .5, 0, 1)
-    sw = np.array([surge(v) for v in t[::480]]).repeat(480)[:n]
-    # The hum climbs as it charges, then sits, and swells with the lights.
-    f0 = 41 + 41 * prog ** 1.4
-    hum = sum(a * sine(f0 * k * d) for k, a, d in ((1, .5, 1), (2, .30, 1.003), (3, .16, .998), (4, .10, 1.004), (6, .05, .997)))
-    out = hum * alive * (.10 + .16 * prog) * sw ** 1.1
-    out += sine(180 + 900 * prog ** 2) * alive * np.where(prog < 1, prog, np.exp(-(t - CHARGE - 8 * BAR) / .35)) * .05
-    out += band(noise, 300, 2600) * alive * .05 * prog * sw
-    for i in range(8):
-        t0 = ON["barrel%d" % i]
-        out += sine(310 * 2 ** (i * 2 / 12)) * env(t0, .004, .10) * .13 + band(noise, 90, 500) * env(t0, .002, .04) * .5
-    for i in range(10):
-        out += sine(1250 + 90 * i) * env(ON["stock%d" % i], .002, .025) * .035
-    for i in range(7):
-        out += sine(150 + 14 * i) * env(ON["mag%d" % i], .003, .07) * .10
-    # Letters strike like a neon sign.
-    buzz = np.sign(sine(120.0)) * .5 + noise * .35
-    buzz = band(buzz, 500, 5200)
-    for k in [k for k in ON if k[0] in "HP"]:
-        t0 = ON[k]
-        g = ((t >= t0) & (t < t0 + .067)) * 1.0 + ((t >= t0 + .134) & (t < t0 + .20)) * .5 + (t >= t0 + .267) * np.exp(-np.maximum(t - t0 - .267, 0) / .07)
-        out += buzz * g * .34 + sine(2100.0 if k[0] == "H" else 2700.0) * env(t0 + .267, .001, .035) * .05
-    out += (sine(55.0) * .30 + sine(82.4) * .2 + sine(164.8) * .10 + band(noise, 200, 1500) * .10) * np.where(t < ALL, 0, ss_arr((t - ALL) / .28) * np.exp(-np.maximum(t - SURGE, 0) / .45))
-    out += (sine(110.0) + sine(164.8) * .7 + sine(220.6) * .4) * .035 * ss_arr((t - BACK) / BACKUP) * (t < FIRE)
-    # The trigger's click, then the shot.
-    c0 = FIRE - 4 / FPS
-    out += (band(noise, 1500, 9000) * env(c0, .001, .010) + sine(1900.0) * env(c0, .001, .014) * .5) * .45
-    u = np.maximum(t - FIRE, 0)
-    on = t >= FIRE
-    zap = np.sin(2 * np.pi * (70 * u + (2300 - 70) * .055 * (1 - np.exp(-u / .055))))
-    out = out + on * (zap * np.exp(-u / .13) * .55 + np.sin(2 * np.pi * (38 * u + 90 * .05 * (1 - np.exp(-u / .05)))) * np.exp(-u / .28) * .85 + band(noise, 150, 9000) * np.exp(-u / .045) * .8 + band(noise, 60, 700) * np.exp(-u / .30) * .5)
-    # A room, in stereo.
-    ch = []
-    for s in (0, 1):
-        m = int(1.5 * sr)
-        ir = band(np.random.default_rng(20 + s).standard_normal(m), 150, 5000) * np.exp(-np.arange(m) / sr / .28)
-        ir /= np.sqrt((ir ** 2).sum())
-        N = n + m
-        ch.append(out + .22 * np.fft.irfft(np.fft.rfft(out, N) * np.fft.rfft(ir, N), N)[:n])
-    x = np.stack(ch, 1) * np.minimum(1, (END - t) / .25)[:, None]
-    x = np.tanh(x * 1.15) * .92
-    with wave.open(path, "wb") as f:
-        f.setnchannels(2), f.setsampwidth(2), f.setframerate(sr)
-        f.writeframes((x * 32767).astype("<i2").tobytes())
-
-
-ss_arr = lambda x: (lambda u: u * u * (3 - 2 * u))(np.clip(x, 0, 1))
 SHOTS = [("Dark", .2), ("Charging", CHARGE + 3.3 * BAR), ("Charged", HEAVY - .1), ("HEAVY blinks on", HEAVY + 2.9 * LETTER), ("PHOTON blinks on", PHOTON + 3.5 * LETTER), ("Everything on, swell", SURGE),
          ("Back light up, hold", FIRE - .6), ("Trigger pulled", FIRE - .99 / FPS), ("Fire", FIRE + 1.01 / FPS), ("Dying", FIRE + 4.01 / FPS), ("Dark", END - .2)]
 
@@ -267,7 +205,7 @@ if __name__ == "__main__":
             cells.append(np.zeros_like(cells[0]))
         cv2.imwrite(sys.argv[sys.argv.index("--sheet") + 1], np.vstack([np.hstack(cells[i:i + 2]) for i in range(0, len(cells), 2)]), [cv2.IMWRITE_JPEG_QUALITY, 92])
     if out != "-":
-        sound(out + ".wav")
+        film_sound.mix(out + ".wav", globals())
         ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (w, h), "-r", str(FPS), "-i", "-", "-i", out + ".wav",
                                "-c:v", "libx264", "-crf", "15", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
         with Pool(4) as pool:

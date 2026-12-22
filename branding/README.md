@@ -122,6 +122,8 @@ pattern is drawn by `raygun3d/wallpaper.py`.
 same wall (`raygun3d/out/film/`, 15 seconds, with sound), lit only by the gun: it charges bar by bar, the name blinks on, every
 light swells, the back light holds, it fires, dark. Each light is rendered once
 and the film adds them up, so retiming it needs no new render.
+Its sound is mixed by `raygun3d/film_sound.py` from real recordings in
+`raygun3d/sfx/`, all CC0 and credited there.
 
 **Its flat logo comes in five styles, `raygun3d/out/logo/fiver-*.svg`,** written
 by `raygun3d/fiver_logo.py` from the model's own profile: `outline`, `solid`
