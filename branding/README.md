@@ -118,6 +118,11 @@ sights; `fiverp` before that has Pulsar's rings for a tip.
 paper, with a dim blue LED strip behind it (`raygun3d/out/wall/`). The paper's
 pattern is drawn by `raygun3d/wallpaper.py`.
 
+`raygun3d/fire_passes.py` and `raygun3d/fire_film.py` make the logo film on the
+same wall, lit only by the gun: it charges bar by bar, the name blinks on, every
+light swells, the back light holds, it fires, dark. Each light is rendered once
+and the film adds them up, so retiming it needs no new render.
+
 **Its flat logo comes in five styles, `raygun3d/out/logo/fiver-*.svg`,** written
 by `raygun3d/fiver_logo.py` from the model's own profile: `outline`, `solid`
 (dark backgrounds only), `cyan`, `colour` and `bold` (for small sizes). Under
