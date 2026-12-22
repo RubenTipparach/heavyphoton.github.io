@@ -18,11 +18,11 @@ from multiprocessing import Pool
 import cv2
 import numpy as np
 
-FPS, END = 30, 10.2
-CHARGE, BAR, STOCK, CELL = .8, .34, .20, .38     # first bar; gaps between barrel bars, stock steps, magazine cells
-HEAVY, PHOTON, LETTER = 3.75, 4.55, .13          # first letter of each word; gap between letters
-ALL, SURGE, BACK, BACKUP = 5.65, 5.95, 6.25, 1.0  # other lights on; peak of the swell; back light starts, and its rise
-FIRE = 8.8
+FPS, END = 30, 9.4
+CHARGE, BAR, STOCK, CELL = .4, .16, .09, .18     # first bar; gaps between barrel bars, stock steps, magazine cells
+HEAVY, PHOTON, LETTER = 1.75, 2.10, .07          # first letter of each word; gap between letters
+ALL, SURGE, BACK, BACKUP = 2.75, 3.0, 3.1, .8  # other lights on; peak of the swell; back light starts, and its rise
+FIRE = 8.0
 STEPS = [None, 0, 1, 2, 3, 4, 5]                 # recoil position in each frame from the shot
 GUN = [1.5, 1.0, .34, .10, .02]                  # what is left in the gun's lights, frame by frame
 FLASH = [1, .92, .55, .33, .20, .12, .07, .04, .022, .011, .005]
@@ -34,7 +34,7 @@ for i in range(8):
 for i in range(10):
     ON["stock%d" % i] = CHARGE + .12 + i * STOCK
 for i in range(4):
-    ON["tick%d" % i] = CHARGE + .12 + 10 * STOCK + .08 + i * .11
+    ON["tick%d" % i] = CHARGE + .12 + 10 * STOCK + .04 + i * .06
 for i in range(7):
     ON["mag%d" % i] = CHARGE + .06 + i * CELL
 for i in range(5):
@@ -223,8 +223,8 @@ def sound(path):
 
 
 ss_arr = lambda x: (lambda u: u * u * (3 - 2 * u))(np.clip(x, 0, 1))
-SHOTS = [("Dark", .3), ("Charging", 1.7), ("Charged", 3.6), ("HEAVY blinks on", 4.12), ("PHOTON blinks on", 5.0), ("Everything on, swell", SURGE),
-         ("Back light up, hold", 8.2), ("Fire", FIRE + 1.01 / FPS), ("Dying", FIRE + 4.01 / FPS), ("Dark", 9.8)]
+SHOTS = [("Dark", .2), ("Charging", CHARGE + 3.3 * BAR), ("Charged", HEAVY - .1), ("HEAVY blinks on", HEAVY + 3.4 * LETTER), ("PHOTON blinks on", PHOTON + 5.4 * LETTER), ("Everything on, swell", SURGE),
+         ("Back light up, hold", FIRE - .6), ("Fire", FIRE + 1.01 / FPS), ("Dying", FIRE + 4.01 / FPS), ("Dark", END - .2)]
 
 if __name__ == "__main__":
     d, out = sys.argv[1], sys.argv[2]
