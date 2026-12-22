@@ -1214,8 +1214,12 @@ export class UnderwaterScene {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
+  /** Set while something opaque covers the canvas: nothing moves or draws. */
+  public paused = false;
+
   private animate(): void {
     requestAnimationFrame(() => this.animate());
+    if (this.paused) return;
     // Cap the frame so returning to a backgrounded tab does not teleport the
     // shoal across the reef in one step.
     this.update(Math.min(this.clock.getDelta(), 0.1));

@@ -1,15 +1,26 @@
 # Heavy Photon — working notes
 
-## Brand: use these two lockups, nothing else
+## Brand: the raygun v3 is the logo
 
-`branding/` holds a lot of exploration — three original concepts, a raygun v2
-family with eight cuts, plus an `iterations/` archive. **Two of them are final.
-Everything else is history, kept for reference.**
+`branding/` holds a lot of exploration. **The raygun v3 is the logo now** (the
+owner's pick, 2026-12-22). It comes three ways, all approved, for
+different occasions:
 
-| Use it for | File | Shape |
-|---|---|---|
-| **Primary.** Wide placements: site hero, boot screen, card, banners, headers | `branding/raygun-v2-branded.svg` | 4.39:1 — HEAVY across the gun, PHOTON in relief on the cyan beam |
-| **Small / tight spaces.** Badges, avatars, stamps, anywhere the wide cut can't breathe | `branding/raygun-v2-compact.svg` | 1.87:1 — gun-only, HEAVY across it, PHOTON tucked under |
+| File in `branding/` | Use it for |
+|---|---|
+| `raygun-v3-cyan.svg` | **The default.** The website's still logo and the game's boot image |
+| `raygun-v3-bold.svg` | Black and off-white only: one-colour printing, stamps, small sizes |
+| `raygun-v3-color.svg` | Full colour, with the wood stock end |
+
+PNGs are in `branding/png/`. The logo film (1080p, with sound) is in
+`branding/raygun3d/out/film/`, cut to 15, 10 and 5 seconds. The 10 second cut
+opens both the website and Mining Mike (the owner's pick).
+
+The two v2 lockups, `raygun-v2-branded.svg` (4.39:1) and
+`raygun-v2-compact.svg` (1.87:1), were final before it. They are still on the
+business card, in the plate shop cinematic and in `branding/render3d/`; those
+stay as they are until the owner asks for them to change. Do not use v2 for
+anything new.
 
 Not final, do not reach for: `raygun-v2-mainline`, `-strike`, `-sticker`,
 `-icon`, `-embossed`, the `-steel` cuts, the `concept1/2/3` files, and anything
@@ -25,17 +36,18 @@ explicitly wanted, and never on artwork or a coloured background.
 
 ### Web-ready cuts
 
-The files in `branding/` carry an opaque `#0B0E14` backing rect and slack in the
-viewBox, so they are wrong to drop straight onto a page. Transparent,
-tight-cropped versions live in `work/public/branding/` and are regenerated with:
+The boot screen plays the logo film if it loads within five seconds of the
+page opening, and shows the cyan PNG if it does not (or if the visitor asked
+for less motion or less data). The film starts silent every time; only the
+speaker button in the corner turns its sound on. The rules are in
+`work/src/intro.ts`. The web cuts in `work/public/branding/` are written by:
 
 ```sh
-python3 branding/export_web_svg.py
+sh branding/export_web_v3.sh
 ```
 
-The site's boot screen shows the 3D render of the primary lockup instead
-(`branding/render3d/`), as WebP cuts in `work/public/branding/` written by
-`python3 branding/render3d/export_web.py`.
+`branding/export_web_svg.py` and `branding/render3d/export_web.py` cut the v2
+lockups, which the site no longer shows.
 
 ### Palette
 

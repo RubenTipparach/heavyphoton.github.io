@@ -38,6 +38,7 @@ python3 make_sheets.py
 python3 export_web.py       # final render -> work/public/branding/*.webp
 ```
 
+The website shows the raygun v3 film now, so these cuts are no longer used there.
 `export_web.py` cuts the 4K render to 480, 840, 1260 and 1680 px WebP for
 the site, alpha kept. The boot screen shows the logo at `min(420px, 62vw)`
 and lists them in a `srcset`, so each browser takes the smallest cut that is

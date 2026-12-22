@@ -329,7 +329,54 @@
         width: min(420px, 62vw);
         height: auto;
         opacity: 0.9;
+      }
+
+      /* Nothing but the bar while the film loads; intro.ts then adds
+         show-film, or show-logo when the film is not coming. */
+      .preloader-mark { display: none; }
+      #preloader.show-logo .preloader-mark { display: block; }
+      #preloader.show-logo .preloader-logo {
         animation: preloaderPulse 2.4s ease-in-out infinite;
+      }
+
+      #intro-film {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      #preloader.show-film { cursor: pointer; }
+      #preloader.show-film #intro-film { opacity: 1; }
+      #preloader.show-film .preloader-bar { visibility: hidden; }
+
+      .intro-skip {
+        position: absolute;
+        left: 1.5rem;
+        bottom: 1.5rem;
+        height: 45px;
+        padding: 0 1.2rem;
+        font: inherit;
+        font-size: 0.85rem;
+        letter-spacing: 0.1em;
+        color: rgba(255, 255, 255, 0.75);
+        background: rgba(0, 30, 60, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 23px;
+        cursor: pointer;
+        display: none;
+      }
+
+      #preloader.show-film .intro-skip { display: block; }
+
+      /* the speaker sits over the film, so its sound can be turned on */
+      body:not(.ready) #audio-toggle { visibility: hidden; }
+      body:not(.ready) #preloader.show-film ~ #audio-toggle {
+        visibility: visible;
+        z-index: 10000;
       }
 
       .preloader-bar {
@@ -358,7 +405,7 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .preloader-logo,
+        #preloader.show-logo .preloader-logo,
         .preloader-bar span {
           animation: none;
         }
@@ -1039,22 +1086,33 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-B6E9A1KX.js"></script>
+    <script type="module" crossorigin src="./assets/index-DKLQGrUA.js"></script>
   </head>
   <body>
     <!-- Black boot screen; main.ts swaps in body.ready once the scene renders -->
     <div id="preloader">
+      <!-- The logo film, played by src/intro.ts if it loads within five seconds
+           of the page opening. branding/export_web_v3.sh writes it and the PNGs. -->
+      <video id="intro-film" muted playsinline aria-label="Heavy Photon"></video>
+      <script>
+        // Start the download now, ahead of the site's own code. No film for
+        // visitors who asked for less motion (it flashes) or less data.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            !(navigator.connection && navigator.connection.saveData)) {
+          window.introFilm = fetch('./branding/heavy-photon-film.mp4')
+            .then(function (r) { return r.ok ? r.blob() : null; })
+            .catch(function () { return null; });
+        }
+      </script>
       <div class="preloader-mark">
-        <!-- The 3D render of the primary lockup (branding/render3d). The
-             browser picks the smallest cut still sharp at its pixel density;
-             branding/render3d/export_web.py writes them. -->
         <img class="preloader-logo"
-             src="./branding/heavy-photon-3d-840.webp"
-             srcset="./branding/heavy-photon-3d-480.webp 480w, ./branding/heavy-photon-3d-840.webp 840w, ./branding/heavy-photon-3d-1260.webp 1260w, ./branding/heavy-photon-3d-1680.webp 1680w"
+             src="./branding/heavy-photon-raygun-840.png"
+             srcset="./branding/heavy-photon-raygun-840.png 840w, ./branding/heavy-photon-raygun-1680.png 1680w"
              sizes="min(420px, 62vw)"
-             alt="Heavy Photon" width="1680" height="469" />
+             alt="Heavy Photon" width="1680" height="727" />
       </div>
       <div class="preloader-bar"><span></span></div>
+      <button class="intro-skip" type="button">Skip</button>
     </div>
 
     <div id="underwater-canvas"></div>
@@ -1205,7 +1263,7 @@
     </div>
 
     <!-- Audio Toggle -->
-    <button id="audio-toggle">🔇</button>
+    <button id="audio-toggle" aria-label="Sound">🔇</button>
 
     <!-- Social Media Badges -->
     <div class="social-badges" id="social-badges-container">
