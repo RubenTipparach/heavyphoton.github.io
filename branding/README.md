@@ -105,9 +105,17 @@ script, so remixing a concept is a one-line edit away.
 ## Raygun v3 (under review)
 
 New guns for the logo, designed as 3D objects first; the silhouette is then
-traced from the model rather than drawn. Three rounds in `raygun3d/`:
+traced from the model rather than drawn.
 
-- **Logo cuts** (current, `logo_guns.py`): **Nightwatch** with a 25% longer
+**Current candidates: `raygun-og/`.** Nightwatch and Switchblade redrawn by the
+v2 finals' rules (hard-cut polygons, one solid mass, heat fins, HEAVY along the
+gun, PHOTON on the beam), each as a wide `-branded.svg` and a `-compact.svg`.
+`genlogos_og.py` writes the SVGs and `raygun3d/og_render.py` extrudes one into
+a lit 3D version.
+
+The rounds before it, in `raygun3d/`:
+
+- **Logo cuts** (`logo_guns.py`): **Nightwatch** with a 25% longer
   barrel, plus **Switchblade**, **Magistrate**, **Sawbones** and
   **Undertaker**, all reduced to a few big shapes and one trigger.
   `lettering.py` tries HEAVY PHOTON on Nightwatch. Outputs in `out/logo/`.
