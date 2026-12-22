@@ -107,20 +107,17 @@ script, so remixing a concept is a one-line edit away.
 New guns for the logo, designed as 3D objects first; the silhouette is then
 traced from the model rather than drawn.
 
-**Current pick: `fivern`, in `raygun3d/out/scifi/`.** Fiver with its triangle
-stock, HEAVY large on the receiver and PHOTON on a smaller plate under it, a
-bare coil wound barrel, and Kilo's slotted claw nozzle. `fiverp` is the version
-before, with Pulsar's rings for a tip.
+**Current: `fivera`, in `raygun3d/out/scifi/`.** Fiver with a bare coil wound
+barrel, Kilo's slotted claw nozzle and a triangle stock whose top runs straight
+into the receiver's and the barrel's. HEAVY and PHOTON sit in recesses cut along
+the body's own lines, and the sights and front grip no longer copy the MP5's.
+`fivern` is the version before, with framed plaques, a lower stock and round
+sights; `fiverp` before that has Pulsar's rings for a tip.
 
-**In progress: `fivera`,** the same gun in the same proportions. The words sit in
-recesses cut along the body's own lines instead of framed plaques, and the
-sights and front grip no longer copy the MP5's.
-
-**`fivern`'s flat logo is `raygun3d/out/logo/fiver-*.svg`,** written by
-`raygun3d/fiver_logo.py` from the model's own profile: black plaques, off-white
-letters, off-white border. `wide` is the full gun; `compact` has a short stock
-and PHOTON as wide as HEAVY. `outline` works on any background, `solid` is for
-dark ones. Under review, so the two final lockups still stand.
+**Its flat logo comes in five styles, `raygun3d/out/logo/fiver-*.svg`,** written
+by `raygun3d/fiver_logo.py` from the model's own profile: `outline`, `solid`
+(dark backgrounds only), `cyan`, `colour` and `bold` (for small sizes). Under
+review, so the two final lockups still stand.
 
 It comes from two guns in the same round, Fiver and Kilo. Like the rest, they are
 from `raygun3d/scifi.py`: plasma cells wound in coils, layered armour, HEAVY in

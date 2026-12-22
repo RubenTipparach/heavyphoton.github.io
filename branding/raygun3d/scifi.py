@@ -586,15 +586,19 @@ def fiver(stocked=True, nose="stub", stacked=False, text="plaque", tuned=False):
         cast("cap", px((556, 312), (592, 300), (592, 452), (556, 440)), .46, .08, "white", ch2=.14)
         inlay(px((564, 345), (582, 345), (582, 410), (564, 410)), .46, "strip")
         return
-    shell("stock", px((90, 362), (552, 356), (596, 362), (596, 420), (552, 420), (392, 424), (150, 582), (108, 596), (90, 592)), .3, D, "dark", ch=.08, holes=[px((142, 408, .08), (258, 408, .08), (274, 420, .08), (264, 434, .08), (164, 506, .08), (142, 510, .08))])
-    cast("pad", px((80, 372), (90, 358), (124, 358), (128, 588), (104, 604), (86, 600)), .4, .06, "white", ch2=.12)
-    cast("cheek", px((160, 366), (172, 348), (400, 348), (424, 366)), .27, .05, "white")
-    inlay(px((160, 384), (400, 384), (392, 394), (160, 394)), .3, "strip")
-    inlay(px((440, 380), (540, 380), (540, 404), (426, 404)), .3, "pit", "void", .02)
+    # Tuned, the stock rides up until its top, the receiver's and the barrel's
+    # are one straight line.
+    lift = 51 / 80 if tuned else 0
+    up = lambda *p: [(x, w + lift, *c) for x, w, *c in px(*p)]
+    shell("stock", up((90, 362), (552, 356), (596, 362), (596, 420), (552, 420), (392, 424), (150, 582), (108, 596), (90, 592)), .3, D, "dark", ch=.08, holes=[up((142, 408, .08), (258, 408, .08), (274, 420, .08), (264, 434, .08), (164, 506, .08), (142, 510, .08))])
+    cast("pad", up((80, 372 - 10 * tuned), (90, 358 - 10 * tuned), (124, 358 - 10 * tuned), (128, 588), (104, 604), (86, 600)), .4, .06, "white", ch2=.12)
+    cast("cheek", up((128, 366), (128, 348), (600, 348), (600, 366)) if tuned else up((160, 366), (172, 348), (400, 348), (424, 366)), .27, .05, "white")
+    inlay(up((160, 384), (400, 384), (392, 394), (160, 394)), .3, "strip")
+    inlay(up((440, 380), (540, 380), (540, 404), (426, 404)), .3, "pit", "void", .02)
     for i in range(4):
-        inlay(px((450 + i * 22, 384), (462 + i * 22, 384), (456 + i * 22, 400), (444 + i * 22, 400)), .315, "strip")
-    inlay(px((384, 416), (398, 416), (166, 568), (150, 570)), .3, "ember", "glow", .015)
-    cable([(-3.75, .42, -.35), (-4.4, .42, -.4), (-5.2, .34, -.2), (-5.9, .26, .1)], .05)
+        inlay(up((450 + i * 22, 384), (462 + i * 22, 384), (456 + i * 22, 400), (444 + i * 22, 400)), .315, "strip")
+    inlay(up((384, 416), (398, 416), (166, 568), (150, 570)), .3, "ember", "glow", .015)
+    cable([(-3.75, .42, -.35), (-4.4, .42, -.4 + lift * .5), (-5.2, .34, -.2 + lift), (-5.9, .26, .1 + lift)], .05)
 
 
 def fiverk():
@@ -614,7 +618,8 @@ def fivern():
 
 def fivera():
     """fivern in the same proportions: the words in recesses cut along the
-    body's lines, and the MP5's sights and front grip restyled."""
+    body's lines, and the MP5's sights and front grip restyled,
+    and the stock raised level with the spine."""
     fiver(nose="kilo", stacked=True, text="contour", tuned=True)
 
 
