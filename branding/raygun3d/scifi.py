@@ -702,7 +702,7 @@ def main():
             continue
         dr = {"hero": (.50, -.84, .20), "front": (.86, -.50, .10), "side": (0, -1, .04)}[v]
         lens = {"hero": 50, "front": 42, "side": 85}[v]
-        d = span * lens / 36 * {"hero": 1.02, "front": 1.12 if name == "ninety" else .92, "side": 1.06}[v]
+        d = span * lens / 36 * {"hero": 1.02, "front": {"ninety": 1.12, "fiver": 1.14, "fiverk": 1.14}.get(name, .92), "side": 1.06}[v]
         u = Vector(dr).normalized() * d
         cam = kit._camera(sc, tuple(Vector(tgt) + u), tgt, lens, None, res) if hasattr(kit, "_camera") else cyber._camera(sc, tuple(Vector(tgt) + u), tgt, lens, None, res)
         cam.data.dof.use_dof, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = True, d - .4, .35
