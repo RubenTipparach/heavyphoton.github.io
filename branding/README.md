@@ -102,7 +102,7 @@ python3 genlogos.py
 Colors, letter spacing, and every shape coordinate live at the top of the
 script, so remixing a concept is a one-line edit away.
 
-## Raygun v3 (under review)
+## Raygun v3
 
 New guns for the logo, designed as 3D objects first; the silhouette is then
 traced from the model rather than drawn.
@@ -125,10 +125,29 @@ and the film adds them up, so retiming it needs no new render.
 Its sound is mixed by `raygun3d/film_sound.py` from real recordings in
 `raygun3d/sfx/`, all CC0 and credited there.
 
-**Its flat logo comes in five styles, `raygun3d/out/logo/fiver-*.svg`,** written
-by `raygun3d/fiver_logo.py` from the model's own profile: `outline`, `solid`
-(dark backgrounds only), `cyan`, `colour` and `bold` (for small sizes). Under
-review, so the two final lockups still stand.
+The film is 1920x1080 at 30 fps, twice: the `.mp4` to watch or upload, and an
+`.ogv` for Godot, which plays only Ogg Theora. Mining Mike boots with the `.ogv`.
+Its encoder drops frames that are identical, which would shorten the dark start
+and put the picture ahead of the sound, so the black stretches carry a 16 pixel
+corner that flickers by 6 levels in 255:
+
+```sh
+ffmpeg -i heavy_photon_logo_film.mp4 -vf "geq=lum='if(lt(X,16)*lt(Y,16),16+6*mod(N,2),lum(X,Y))':cb='cb(X,Y)':cr='cr(X,Y)':enable='lt(n,24)+gt(n,417)'" -c:v libtheora -q:v 9 -g 15 -pix_fmt yuv420p -c:a libvorbis -q:a 7 -ac 2 heavy_photon_logo_film.ogv
+```
+
+**Its flat logo is approved in three cuts, each for its own occasion,** written
+by `raygun3d/fiver_logo.py` from the model's own profile. All are transparent
+outside the gun, with PNGs in `png/`:
+
+| File | Use it for |
+| --- | --- |
+| `raygun-v3-cyan.svg` | The main one: headers, title screens, video |
+| `raygun-v3-bold.svg` | Small sizes, down to about 80 px wide; `png/raygun-v3-bold-square.png` is an avatar |
+| `raygun-v3-color.svg` | Patches, stickers and merch; the stock ends in wood |
+
+The site, cinematics and boot screens still carry the v2 lockups until the swap
+is approved. Two spare one-colour cuts, `outline` and `solid` (dark backgrounds
+only), are in `raygun3d/out/logo/`.
 
 It comes from two guns in the same round, Fiver and Kilo. Like the rest, they are
 from `raygun3d/scifi.py`: plasma cells wound in coils, layered armour, HEAVY in
