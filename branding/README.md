@@ -118,7 +118,7 @@ letters, off-white border. `wide` is the full gun; `compact` has a short stock
 and PHOTON as wide as HEAVY. `outline` works on any background, `solid` is for
 dark ones. Under review, so the two final lockups still stand.
 
-It joins two guns from the same round: Fiver and Pulsar, next to Leviathan. All
+It comes from two guns in the same round, Fiver and Kilo. Like the rest, they are
 from `raygun3d/scifi.py`: plasma cells wound in coils, layered armour, HEAVY in
 polished silver on a dark bay. Fiver is drawn over a photo of an MP5K so its
 proportions are the real gun's, and `fiverk` is the same gun with the stock
