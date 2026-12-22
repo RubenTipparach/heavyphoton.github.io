@@ -466,39 +466,45 @@ def stub(x, z, r, l):
 
 
 def spike(x, z):
-    """Pulsar's nose at Fiver's size: a bare beam, three rings floating on it
-    and a swept blade above and below."""
-    lathe("beam", [(x - .1, .16), (x + 1.5, .10), (x + 2.75, 0)], "neon", "glow", at=(0, 0, z), segs=64)
+    """Pulsar's nose cut down for Fiver: a short bare beam, three small rings
+    floating on it, and a slim blade above and below that stays close in."""
+    lathe("beam", [(x - .1, .14), (x + 1.0, .085), (x + 1.85, 0)], "neon", "glow", at=(0, 0, z), segs=64)
     turn8 = Matrix.Translation((0, 0, z)) @ Matrix.Rotation(pi / 8, 4, "X")
-    for d, q in ((.36, .52), (.94, .45), (1.48, .38)):
-        lathe("ring", [(x + d, q - .13), (x + d, q, .03), (x + d + .2, q, .03), (x + d + .2, q - .13)], "white", "body", segs=8, closed=True, smooth=15).matrix_world = turn8
-        lathe("ringl", [(x + d + .04, q - .135), (x + d + .16, q - .135)], "strip", "glow", segs=8, smooth=15).matrix_world = turn8
+    for d, q in ((.27, .45), (.66, .385), (1.02, .32)):
+        lathe("ring", [(x + d, q - .11), (x + d, q, .025), (x + d + .15, q, .025), (x + d + .15, q - .11)], "white", "body", segs=8, closed=True, smooth=15).matrix_world = turn8
+        lathe("ringl", [(x + d + .03, q - .115), (x + d + .12, q - .115)], "strip", "glow", segs=8, smooth=15).matrix_world = turn8
     for up in (1, -1):
         def f(*pts):
             return [(x + a, z + up * b) for a, b in pts]
-        cast("spar", f((-.4, .66), (.1, .80), (1.2, .82), (2.3, .70), (1.7, .92), (.7, 1.02), (-.25, 1.02)), .26, .06, D, "dark", ch2=.1)
-        cast("blade", f((.15, .98), (1.4, .93), (2.42, .72), (1.45, 1.06), (.4, 1.17)), .19, .045, "white")
-        inlay(f((.1, .945), (1.2, .925), (1.4, .875), (.1, .885)), .26, "strip")
+        cast("spar", f((-.3, .60), (.1, .66), (.65, .66), (1.12, .58), (.85, .73), (.4, .79), (-.2, .79)), .17, .04, D, "dark", ch2=.06)
+        cast("blade", f((.12, .76), (.68, .73), (1.2, .59), (.72, .81), (.24, .87)), .12, .03, "white")
 
 
-def fiver(stocked=True, nose="stub"):
-    """MP5K, drawn over a photo of one so the proportions are the real gun's."""
+def fiver(stocked=True, nose="stub", stacked=False):
+    """MP5K, drawn over a photo of one so the proportions are the real
+    gun's. Stacked puts PHOTON under HEAVY and leaves the barrel bare."""
     z = .73
-    cast("receiver", px((628, 418), (628, 318), (650, 297), (930, 297), (948, 312), (948, 418)), .56, .1, D, ch2=.2)
-    bay("HEAVY", -3.70, -.13, .20, 1.27, .55, rim=.11)
+    e = 82 if stacked else 0
+    cast("receiver", px((628, 418), (628, 318), (650, 297), (930 + e, 297), (948 + e, 312), (948 + e, 418)), .56, .1, D, ch2=.2)
+    bay("HEAVY", -3.70, .90 if stacked else -.13, .20, 1.27, .55, rim=.11)
+    if stacked:
+        cast("housing", px((634, 412), (1026, 412), (1026, 492), (1008, 508), (664, 508), (634, 482)), .52, .06, D, ch2=.14)
+        bay("PHOTON", -3.56, .90, -1.02, -.17, .51, "neon", "silver", rim=.09, led=None, deep=.1)
     shell("lower", px((632, 408), (1018, 408), (1018, 474), (930, 508), (912, 512), (868, 592), (782, 592), (745, 566), (690, 520), (655, 466), (632, 446)), .4, "plating", "dark", ch=.07,
           holes=[px((786, 516, .1), (888, 516, .1), (856, 578, .12), (790, 578, .15), (768, 548, .12))])
-    inlay(px((735, 428), (866, 428), (866, 436), (735, 436)), .4, "ember")
-    for s in (-1, 1):
-        x, q = px((768, 462))[0]
-        at_side(lathe("dial", [(0, .24), (.08, .24, .03), (.1, .17, .02), (.05, .15), (.05, 0)], "raw", "dark", segs=48), x, q, .4, s)
-        at_side(lathe("dot", [(.03, .13), (.08, .1, .02), (.08, 0)], "ember", "glow", segs=32), x, q, .4, s)
-    inlay(px((800, 455), (905, 455), (905, 464), (800, 464)), .4, "strip")
-    inlay(px((800, 474), (880, 474), (880, 492), (800, 492)), .4, "pit", "void", .02)
+    if not stacked:
+        inlay(px((735, 428), (866, 428), (866, 436), (735, 436)), .4, "ember")
+        for s in (-1, 1):
+            x, q = px((768, 462))[0]
+            at_side(lathe("dial", [(0, .24), (.08, .24, .03), (.1, .17, .02), (.05, .15), (.05, 0)], "raw", "dark", segs=48), x, q, .4, s)
+            at_side(lathe("dot", [(.03, .13), (.08, .1, .02), (.08, 0)], "ember", "glow", segs=32), x, q, .4, s)
+        inlay(px((800, 455), (905, 455), (905, 464), (800, 464)), .4, "strip")
+        inlay(px((800, 474), (880, 474), (880, 492), (800, 492)), .4, "pit", "void", .02)
     grip(px((722, 512))[0], px((654, 662))[0])
     lg.trig(*px((797, 510))[0], .74)
     cast("well", px((922, 410), (1020, 410), (1016, 480), (944, 508)), .46, .06, D, "dark")
-    inlay(px((946, 440), (1000, 440), (998, 452), (948, 452)), .46, "ember")
+    if not stacked:
+        inlay(px((946, 440), (1000, 440), (998, 452), (948, 452)), .46, "ember")
     L = [(947, 496), (962, 560), (988, 632), (1022, 712), (1060, 796)]
     R = [(1014, 474), (1026, 530), (1050, 602), (1082, 680), (1116, 768)]
     shell("mag", px(*L, *R[::-1]), .27, D, "dark", ch=.05, holes=[px((966, 520), (980, 572), (1005, 640), (1036, 712), (1064, 768), (1093, 754), (1064, 684), (1034, 612), (1012, 546), (1003, 508))])
@@ -507,16 +513,23 @@ def fiver(stocked=True, nose="stub"):
         plate("bar", px((a[0] - 4, a[1] - 3), (b[0] + 4, b[1] - 3), (b[0] + 4, b[1] + 3), (a[0] - 4, a[1] + 3)), .22, "chrome", "body", bevel=.02, segs=2)
     cast("foot", px((1050, 782), (1112, 752), (1121, 774), (1062, 804)), .32, .04, "white")
     # PHOTON's cell stands where the handguard does and is no longer than it.
-    guard(.22, 3.72, z, .60, 9, half=.42, pad=.26)
-    collar(-.02, .34, z, .74)
+    if stacked:
+        cell(1.35, 3.72, z, .58, 7)
+        collar(1.08, 1.46, z, .74)
+        for y in (-.5, .5):
+            lathe("tie", [(1.3, 0), (1.3, .05), (3.7, .05), (3.7, 0)], "chrome", at=(0, y, z - .42), segs=24)
+    else:
+        guard(.22, 3.72, z, .60, 9, half=.42, pad=.26)
+        collar(-.02, .34, z, .74)
     collar(3.60, 4.0, z, .75, "white")
-    lathe("tube", [(-.1, 0), (-.1, .13, .04), (3.75, .13, .04), (3.75, 0)], "hull", at=(0, 0, 1.44), segs=48)
-    for x in (.5, 1.75, 2.95):
+    t = 1.0 if stacked else -.1
+    lathe("tube", [(t, 0), (t, .13, .04), (3.75, .13, .04), (3.75, 0)], "hull", at=(0, 0, 1.44), segs=48)
+    for x in ((1.6, 2.95) if stacked else (.5, 1.75, 2.95)):
         lathe("clip", [(x, .1), (x, .18, .02), (x + .16, .18, .02), (x + .16, .1)], "chrome", at=(0, 0, 1.44), segs=48, closed=True)
     lathe("lit", [(2.05, .134), (2.8, .134)], "strip", "glow", at=(0, 0, 1.44), segs=48)
     hook = [(1255, 408), (1258, 470), (1232, 470), (1226, 428)] if nose == "stub" else [(1240, 408), (1240, 428)]
     cast("belly", px((1010, 408), *hook, (1010, 430)), .34, .05, "plating", "dark")
-    pipe(.4, 3.6, .1, .44, .07, n=2)
+    pipe(1.3 if stacked else .4, 3.6, .1, .44, .07, n=2)
     x, q = px((1136, 424))[0]
     lathe("fore", [(0, 0), (0, .40, .04), (-.35, .40, .1), (-.9, .33, .3), (-1.35, .39, .05), (-1.42, .34), (-1.5, .34), (-1.54, .41, .02), (-1.66, .41, .02), (-1.7, .34), (-1.78, .34), (-1.82, .41, .02), (-1.94, .41, .02), (-1.98, .36), (-2.0, .42, .03), (-2.17, .42, .05), (-2.17, 0)], "poly", "dark", at=(x, 0, q), axis="Z", segs=64)
     for d in (-1.46, -1.74):
@@ -530,7 +543,10 @@ def fiver(stocked=True, nose="stub"):
     cast("post", px((1216, 300), (1222, 270), (1246, 270), (1252, 300)), .16, .03, D, "dark")
     torus("hood", px((1234, 0))[0][0], .24, .055, "chrome", squash=2.2, at=(0, 0, px((0, 262))[0][1]), segs=48)
     cast("needle", px((1231, 280), (1231, 258), (1237, 258), (1237, 280)), .03, .005, "ember", "glow")
-    cable([(-.3, .46, -.35), (.3, .56, -.3), (1.0, .5, -.05), (1.5, .42, .06)], .05, "wire")
+    if stacked:
+        cable([(.7, .42, -1.12), (1.2, .5, -1.05), (1.6, .5, -.6), (1.9, .44, -.1), (2.2, .4, .06)], .05, "wire")
+    else:
+        cable([(-.3, .46, -.35), (.3, .56, -.3), (1.0, .5, -.05), (1.5, .42, .06)], .05, "wire")
     stub(3.98, z, .42, .98) if nose == "stub" else spike(3.98, z)
     cast("hinge", px((588, 296), (630, 296), (630, 458), (588, 458)), .42, .06, "raw")
     for i in range(5):
@@ -557,13 +573,13 @@ def fiverk():
 
 
 def fiverp():
-    """Fiver with Pulsar's nose."""
-    fiver(nose="spike")
+    """Fiver with Pulsar's nose and the name stacked."""
+    fiver(nose="spike", stacked=True)
 
 
 def fiverpk():
     """Fiver with Pulsar's nose, stock off."""
-    fiver(False, "spike")
+    fiver(False, "spike", True)
 
 
 def field(key, x0, x1, z0, z1, y, rim=.1, deep=.09):
@@ -688,7 +704,7 @@ def pulsar():
 
 GUNS = {"kilo": (shrunk(kilo), (1.4, 0, -.05), 11.6, -2.35), "ninety": (shrunk(ninety), (.65, 0, .1), 9.0, -1.8), "apex": (shrunk(apex), (1.8, 0, -.25), 12.0, -2.5),
         "clairon": (shrunk(clairon), (1.0, 0, 0), 10.4, -2.1), "fiver": (shrunk(fiver), (-1.5, 0, -.72), 11.0, -3.1), "fiverk": (shrunk(fiverk), (.05, 0, -.62), 10.0, -3.1),
-        "fiverp": (shrunk(fiverp), (-1.25, 0, -.7), 11.9, -3.1), "fiverpk": (shrunk(fiverpk), (.5, 0, -.62), 10.0, -3.1),
+        "fiverp": (shrunk(fiverp), (-1.5, 0, -.7), 11.4, -3.1), "fiverpk": (shrunk(fiverpk), (.3, 0, -.62), 10.0, -3.1),
         "leviathan": (shrunk(leviathan), (1.3, 0, .05), 10.8, -2.25), "pulsar": (shrunk(pulsar), (1.15, 0, -.1), 11.4, -2.05)}
 
 
