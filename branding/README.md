@@ -105,13 +105,18 @@ script, so remixing a concept is a one-line edit away.
 ## Raygun v3 (under review)
 
 New guns for the logo, designed as 3D objects first; the silhouette is then
-traced from the model rather than drawn. Three concepts in `raygun3d/`:
-**Bulldog** (a fat snub, all reactor and muzzle), **Comet** (one long
-duelling pistol curve) and **Breacher** (a hand cannon with an open jaw and a
-reactor wheel). An earlier flat round was rejected and is only in git history.
+traced from the model rather than drawn. Two rounds in `raygun3d/`:
+
+- **Cyberpunk** (current, `cyber.py`): **Nightwatch** (stacked barrels, resin
+  grip, twin triggers), **Kingpin** (a big-bore revolver with a plasma cell
+  drum) and **Ghostline** (an open coil gun with a power cell up front).
+- **Retro** (first round, `concepts.py`): **Bulldog**, **Comet** and
+  **Breacher**. Passed over as too classic.
+
+An earlier flat round was rejected and is only in git history.
 
 - `raygun3d/kit.py`: the modelling kit (lathes, lofts, bevelled plates,
-  materials, studio). `raygun3d/concepts.py`: the three guns.
+  materials, studio). `cyber.py` adds worn steel, resin and neon light.
 - `raygun3d/silhouette.py`: traces a model's flat side view to SVG
   (`pip install potracer pillow numpy scipy`).
 - `raygun3d/out/`: per gun, `_hero` and `_side` renders, the `.blend`,
@@ -120,8 +125,8 @@ reactor wheel). An earlier flat round was rejected and is only in git history.
 
 ```sh
 cd raygun3d
-blender -b --factory-startup -P concepts.py -- breacher OUT --views hero,side,flat --samples 32 --save
-python3 silhouette.py OUT/breacher_flat.png OUT/breacher
+blender -b --factory-startup -P cyber.py -- nightwatch OUT --views hero,side,flat --samples 32 --save
+python3 silhouette.py OUT/nightwatch_flat.png OUT/nightwatch
 ```
 
 Nothing replaces the v2 finals until one is picked; lettering, cinematics and

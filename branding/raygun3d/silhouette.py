@@ -20,7 +20,8 @@ im = np.asarray(Image.open(src).convert("RGBA")).astype(float) / 255
 al = im[..., 3] > .5
 r, g, b = im[..., 0], im[..., 1], im[..., 2]
 body, glow = al & (g > .5), al & (b > .5) & (g <= .5)
-dark = al & ~body & ~glow
+void = al & (r <= .5) & ~body & ~glow  # shadow behind a vent: always ink
+dark = al & ~body & ~glow & ~void
 
 
 def disk(n):

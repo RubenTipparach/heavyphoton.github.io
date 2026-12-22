@@ -149,7 +149,7 @@ GUNS = {"bulldog": (bulldog, (.5, 0, -.38), 9.2), "comet": (comet, (.6, 0, -.3),
 
 def flat_pass(sc):
     """Every part as its tone, on alpha, no light: the silhouette's source."""
-    tone = {"body": (1, 1, 1), "dark": (1, 0, 0), "glow": (0, 0, 1)}
+    tone = {"body": (1, 1, 1), "dark": (1, 0, 0), "glow": (0, 0, 1), "void": (0, 0, 0)}
     fm = {}
     for k, c in tone.items():
         m = bpy.data.materials.new("flat_" + k)
@@ -200,11 +200,12 @@ def main():
             if "--save" in a:
                 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.abspath(out), name + ".blend"), compress=True)
             flat_pass(sc)
-            c.samples, c.use_denoising = 32, False
+            c.samples, c.use_denoising = 12, False
             r.resolution_x, r.resolution_y = 3200, 2000
         r.filepath = os.path.join(out, "%s_%s.png" % (name, v))
         bpy.ops.render.render(write_still=True)
         print("OK", name, v, flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
