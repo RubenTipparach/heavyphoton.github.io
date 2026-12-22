@@ -13,8 +13,8 @@ different occasions:
 | `raygun-v3-color.svg` | Full colour, with the wood stock end |
 
 PNGs are in `branding/png/`. The logo film (1080p, with sound) is in
-`branding/raygun3d/out/film/`, cut to 15, 10 and 5 seconds. The 5 second cut
-opens the website, the 15 second one Mining Mike.
+`branding/raygun3d/out/film/`, cut to 15, 10 and 5 seconds. The 10 second cut
+opens both the website and Mining Mike (the owner's pick).
 
 The two v2 lockups, `raygun-v2-branded.svg` (4.39:1) and
 `raygun-v2-compact.svg` (1.87:1), were final before it. They are still on the

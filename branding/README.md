@@ -128,8 +128,9 @@ and the film adds them up, so retiming it needs no new render.
 Its sound is mixed by `raygun3d/film_sound.py` from real recordings in
 `raygun3d/sfx/`, all CC0 and credited there.
 
-The film is 1920x1080 at 30 fps, twice: the `.mp4` to watch or upload, and an
-`.ogv` for Godot, which plays only Ogg Theora. Mining Mike boots with the `.ogv`.
+Every cut is 1920x1080 at 30 fps, twice: the `.mp4` to watch or upload, and an
+`.ogv` for Godot, which plays only Ogg Theora. The 10 second one opens the
+website and Mining Mike (`resources/video/heavy_photon_logo_film.ogv` there).
 Its encoder drops frames that are identical, which would shorten the dark start
 and put the picture ahead of the sound, so the black stretches carry a 16 pixel
 corner that flickers by 6 levels in 255:
@@ -137,6 +138,9 @@ corner that flickers by 6 levels in 255:
 ```sh
 ffmpeg -i heavy_photon_logo_film.mp4 -vf "geq=lum='if(lt(X,16)*lt(Y,16),16+6*mod(N,2),lum(X,Y))':cb='cb(X,Y)':cr='cr(X,Y)':enable='lt(n,24)+gt(n,417)'" -c:v libtheora -q:v 9 -g 15 -pix_fmt yuv420p -c:a libvorbis -q:a 7 -ac 2 heavy_photon_logo_film.ogv
 ```
+
+The two numbers after `enable` are the black stretches in frames: 24 and 417
+for 15 seconds, 24 and 267 for 10, 5 and 135 for 5.
 
 **Its flat logo is approved in three cuts, each for its own occasion,** written
 by `raygun3d/fiver_logo.py` from the model's own profile. All are transparent

@@ -1,13 +1,13 @@
 #!/bin/sh
 # Cut the raygun v3 film and logo down for the website's boot screen.
 #
-#     sh branding/export_web_v3.sh [_5s|_10s|""]     # -> work/public/branding/
+#     sh branding/export_web_v3.sh [_10s|_5s|""]     # -> work/public/branding/
 #
-# The film is one of the 1080p cuts at a smaller bitrate: the 5 second one, or
-# the 10 second ("_10s") or the full 15 ("") if asked. Visitors get five seconds
+# The film is one of the 1080p cuts at a smaller bitrate: the 10 second one, or
+# the 5 second ("_5s") or the full 15 ("") if asked. Visitors get five seconds
 # to load it (work/src/intro.ts), so small counts. Needs ffmpeg and pillow.
 set -e
-CUT=${1-_5s}
+CUT=${1-_10s}
 cd "$(dirname "$0")"
 OUT=../work/public/branding
 ffmpeg -v error -y -i raygun3d/out/film/heavy_photon_logo_film$CUT.mp4 \
