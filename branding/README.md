@@ -114,6 +114,10 @@ the body's own lines, and the sights and front grip no longer copy the MP5's.
 `fivern` is the version before, with framed plaques, a lower stock and round
 sights; `fiverp` before that has Pulsar's rings for a tip.
 
+`raygun3d/wall.py` hangs it square on in front of a dark red wall in floral
+paper, with a dim blue LED strip behind it (`raygun3d/out/wall/`). The paper's
+pattern is drawn by `raygun3d/wallpaper.py`.
+
 **Its flat logo comes in five styles, `raygun3d/out/logo/fiver-*.svg`,** written
 by `raygun3d/fiver_logo.py` from the model's own profile: `outline`, `solid`
 (dark backgrounds only), `cyan`, `colour` and `bold` (for small sizes). Under
