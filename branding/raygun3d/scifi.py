@@ -1,7 +1,7 @@
 """The classics again, built for depth: round barrels round a live plasma
 cell, armour in layers, chrome HEAVY sunk in a dark bay, PHOTON in neon.
 
-    blender -b --factory-startup -P scifi.py -- fiver|fiverk|fiverp|fivern|leviathan|pulsar|kilo|ninety|apex|clairon OUT [--views hero,front,side] [--samples N] [--scale S] [--save]
+    blender -b --factory-startup -P scifi.py -- fiver|fiverk|fiverp|fivern|fivera|leviathan|pulsar|kilo|ninety|apex|clairon OUT [--views hero,front,side] [--samples N] [--scale S] [--save]
 
 bloom.py adds the glow round the lit parts afterwards.
 """
@@ -475,14 +475,30 @@ def spike(x, z):
         lathe("ringl", [(x + d + .03, q - .115), (x + d + .12, q - .115)], "strip", "glow", segs=8, smooth=15).matrix_world = turn8
 
 
-def fiver(stocked=True, nose="stub", stacked=False):
+def recess(key, pts, hole, y, at, mat):
+    """A word sunk in a panel cut along the gun's own lines, no frame."""
+    for s in (-1, 1):
+        plate("floor", hole, .02, "pit" if mat != "neon" else "jet", "void", bevel=0, y=s * y)
+        plate("skin", pts, .11, D, "body", bevel=.035, segs=2, y=s * y, holes=[hole])
+    letters(key, *at, y + .08, mat, "silver" if mat == "neon" else None)
+
+
+def fiver(stocked=True, nose="stub", stacked=False, text="plaque", tuned=False):
     """MP5K, drawn over a photo of one so the proportions are the real
     gun's. Stacked puts PHOTON under HEAVY and leaves the barrel bare."""
     z = .73
     e = 82 if stacked else 0
     cast("receiver", px((628, 418), (628, 318), (650, 297), (930 + e, 297), (948 + e, 312), (948 + e, 418)), .56, .1, D, ch2=.2)
-    bay("HEAVY", -3.70, .90 if stacked else -.13, .20, 1.27, .55, rim=.11)
-    if stacked:
+    if text == "contour":
+        # The recess is the receiver's own outline, stepped in.
+        recess("HEAVY", px((629, 417), (629, 319), (651, 298), (1011, 298), (1029, 313), (1029, 417)),
+               px((644, 403), (644, 326), (658, 311), (1005, 311), (1015, 319), (1015, 403)), .54, (-3.42, .78, .27, 1.18), "silver")
+        cast("housing", px((634, 412), (980, 412), (980, 500), (690, 500), (658, 456), (634, 446)), .42, .06, D, ch2=.12)
+        recess("PHOTON", px((636, 419), (978, 419), (978, 499), (691, 499), (660, 455), (636, 444)),
+               px((652, 429), (966, 429), (966, 488), (698, 488), (670, 447), (652, 439)), .42, (-2.86, .24, -.82, -.26), "neon")
+    else:
+        bay("HEAVY", -3.70, .90 if stacked else -.13, .20, 1.27, .55, rim=.11)
+    if stacked and text == "plaque":
         cast("housing", px((676, 412), (970, 412), (970, 478), (956, 492), (690, 492), (676, 478)), .50, .06, D, ch2=.14)
         bay("PHOTON", -3.0, .2, -.83, -.22, .49, "neon", "silver", rim=.08, led=None, deep=.1)
     shell("lower", px((632, 408), (1018, 408), (1018, 474), (930, 508), (912, 512), (868, 592), (782, 592), (745, 566), (690, 520), (655, 466), (632, 446)), .4, "plating", "dark", ch=.07,
@@ -528,18 +544,30 @@ def fiver(stocked=True, nose="stub", stacked=False):
     cast("belly", px((1010, 408), *hook, (1010, 430)), .34, .05, "plating", "dark")
     pipe(1.3 if stacked else .4, 3.6, .1, .44, .07, n=2)
     x, q = px((1136, 424))[0]
-    lathe("fore", [(0, 0), (0, .40, .04), (-.35, .40, .1), (-.9, .33, .3), (-1.35, .39, .05), (-1.42, .34), (-1.5, .34), (-1.54, .41, .02), (-1.66, .41, .02), (-1.7, .34), (-1.78, .34), (-1.82, .41, .02), (-1.94, .41, .02), (-1.98, .36), (-2.0, .42, .03), (-2.17, .42, .05), (-2.17, 0)], "poly", "dark", at=(x, 0, q), axis="Z", segs=64)
+    lathe("fore", [(0, 0), (0, .40, .04), (-.35, .40, .1), (-.9, .33, .3), (-1.35, .39, .05), (-1.42, .34), (-1.5, .34), (-1.54, .41, .02), (-1.66, .41, .02), (-1.7, .34), (-1.78, .34), (-1.82, .41, .02), (-1.94, .41, .02), (-1.98, .36), (-2.0, .42, .03), (-2.17, .42, .05), (-2.17, 0)], "poly", "dark", at=(x, 0, q), axis="Z", segs=8 if tuned else 64, smooth=20)
     for d in (-1.46, -1.74):
         lathe("fl", [(d - .035, .352), (d + .035, .352)], "strip", "glow", at=(x, 0, q), axis="Z", segs=64)
-    # Sights: the drum at the back, the hooded post at the front.
-    x, q = px((690, 284))[0]
-    for s in (-1, 1):
-        at_side(lathe("drum", [(0, .27), (.16, .27, .04), (.2, .2, .02), (.14, .17), (.14, 0)], "raw", "body", segs=10, smooth=20), x, q, 0, s)
-        at_side(lathe("dl", [(.1, .15), (.17, .1, .02), (.17, 0)], "strip", "glow", segs=32), x, q, 0, s)
-    cast("base", px((655, 300), (662, 288), (722, 288), (730, 300)), .2, .03, D, "dark")
-    cast("post", px((1216, 300), (1222, 270), (1246, 270), (1252, 300)), .16, .03, D, "dark")
-    torus("hood", px((1234, 0))[0][0], .24, .055, "raw", "dark", squash=2.2, at=(0, 0, px((0, 262))[0][1]), segs=48)
-    cast("needle", px((1231, 280), (1231, 258), (1237, 258), (1237, 280)), .03, .005, "ember", "glow")
+    if tuned:
+        # In the sights' places, at their heights: a sensor block and a split tower.
+        cast("sensor", [(-3.62, 1.46), (-3.46, 1.80), (-3.05, 1.92), (-2.62, 1.92), (-2.42, 1.70), (-2.36, 1.46)], .20, .05, D, "dark", ch2=.08)
+        inlay([(-3.30, 1.79), (-2.70, 1.83), (-2.62, 1.72), (-3.36, 1.66)], .20, "strip", d=.02)
+        for y in (-.09, .09):
+            cast("tower", [(3.44, 1.42), (3.62, 1.80), (3.66, 2.16), (3.86, 2.20), (3.90, 1.80), (4.02, 1.42)], .045, .015, D, "dark", y=y)
+        cast("spark", [(3.70, 1.78), (3.70, 2.10), (3.82, 2.12), (3.84, 1.78)], .035, .005, "ember", "glow")
+        # A low armoured strip along the receiver's top edge.
+        cast("strip", [(-2.05, 1.44), (-1.88, 1.60), (.72, 1.60), (1.00, 1.44)], .30, .05, "white", ch2=.08)
+        for i in range(6):
+            inlay([(-1.62 + i * .38, 1.56), (-1.40 + i * .38, 1.56), (-1.46 + i * .38, 1.49), (-1.68 + i * .38, 1.49)], .30, "pit", "void", .02)
+    else:
+        # Sights: the drum at the back, the hooded post at the front.
+        x, q = px((690, 284))[0]
+        for s in (-1, 1):
+            at_side(lathe("drum", [(0, .27), (.16, .27, .04), (.2, .2, .02), (.14, .17), (.14, 0)], "raw", "body", segs=10, smooth=20), x, q, 0, s)
+            at_side(lathe("dl", [(.1, .15), (.17, .1, .02), (.17, 0)], "strip", "glow", segs=32), x, q, 0, s)
+        cast("base", px((655, 300), (662, 288), (722, 288), (730, 300)), .2, .03, D, "dark")
+        cast("post", px((1216, 300), (1222, 270), (1246, 270), (1252, 300)), .16, .03, D, "dark")
+        torus("hood", px((1234, 0))[0][0], .24, .055, "raw", "dark", squash=2.2, at=(0, 0, px((0, 262))[0][1]), segs=48)
+        cast("needle", px((1231, 280), (1231, 258), (1237, 258), (1237, 280)), .03, .005, "ember", "glow")
     if stacked:
         cable([(.95, .40, -.78), (1.3, .5, -.82), (1.65, .5, -.5), (1.9, .44, -.1), (2.2, .4, .06)], .05, "wire")
     else:
@@ -582,6 +610,12 @@ def fiverp():
 def fivern():
     """The stacked Fiver with Kilo's slotted nozzle, cut to its barrel."""
     fiver(nose="kilo", stacked=True)
+
+
+def fivera():
+    """fivern in the same proportions: the words in recesses cut along the
+    body's lines, and the MP5's sights and front grip restyled."""
+    fiver(nose="kilo", stacked=True, text="contour", tuned=True)
 
 
 def field(key, x0, x1, z0, z1, y, rim=.1, deep=.09):
@@ -707,6 +741,7 @@ def pulsar():
 GUNS = {"kilo": (shrunk(kilo), (1.4, 0, -.05), 11.6, -2.35), "ninety": (shrunk(ninety), (.65, 0, .1), 9.0, -1.8), "apex": (shrunk(apex), (1.8, 0, -.25), 12.0, -2.5),
         "clairon": (shrunk(clairon), (1.0, 0, 0), 10.4, -2.1), "fiver": (shrunk(fiver), (-1.5, 0, -.72), 11.0, -3.1), "fiverk": (shrunk(fiverk), (.05, 0, -.62), 10.0, -3.1),
         "fiverp": (shrunk(fiverp), (-1.5, 0, -.7), 11.4, -3.1), "fivern": (shrunk(fivern), (-1.35, 0, -.7), 11.8, -3.1),
+        "fivera": (shrunk(fivera), (-1.35, 0, -.7), 11.8, -3.1),
         "leviathan": (shrunk(leviathan), (1.3, 0, .05), 10.8, -2.25), "pulsar": (shrunk(pulsar), (1.15, 0, -.1), 11.4, -2.05)}
 
 
@@ -749,7 +784,7 @@ def main():
             continue
         dr = {"hero": (.50, -.84, .20), "front": (.86, -.50, .10), "side": (0, -1, .04)}[v]
         lens = {"hero": 50, "front": 42, "side": 85}[v]
-        d = span * lens / 36 * {"hero": 1.02, "front": {"ninety": 1.12, "fiver": 1.14, "fiverk": 1.14, "fiverp": 1.1, "fivern": 1.1}.get(name, .92), "side": 1.06}[v]
+        d = span * lens / 36 * {"hero": 1.02, "front": {"ninety": 1.12, "fiver": 1.14, "fiverk": 1.14, "fiverp": 1.1, "fivern": 1.1, "fivera": 1.1}.get(name, .92), "side": 1.06}[v]
         u = Vector(dr).normalized() * d
         cam = kit._camera(sc, tuple(Vector(tgt) + u), tgt, lens, None, res) if hasattr(kit, "_camera") else cyber._camera(sc, tuple(Vector(tgt) + u), tgt, lens, None, res)
         cam.data.dof.use_dof, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = True, d - .4, .35

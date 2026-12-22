@@ -112,7 +112,11 @@ stock, HEAVY large on the receiver and PHOTON on a smaller plate under it, a
 bare coil wound barrel, and Kilo's slotted claw nozzle. `fiverp` is the version
 before, with Pulsar's rings for a tip.
 
-**Its flat logo is `raygun3d/out/logo/fiver-*.svg`,** written by
+**In progress: `fivera`,** the same gun in the same proportions. The words sit in
+recesses cut along the body's own lines instead of framed plaques, and the
+sights and front grip no longer copy the MP5's.
+
+**`fivern`'s flat logo is `raygun3d/out/logo/fiver-*.svg`,** written by
 `raygun3d/fiver_logo.py` from the model's own profile: black plaques, off-white
 letters, off-white border. `wide` is the full gun; `compact` has a short stock
 and PHOTON as wide as HEAVY. `outline` works on any background, `solid` is for
