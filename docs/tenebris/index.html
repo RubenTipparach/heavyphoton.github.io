@@ -163,6 +163,109 @@
       z-index: 100;
     }
 
+    /* Well fed (cooking): time left on the meal, just above the hotbar */
+    .well-fed-chip {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 10px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid #008751;
+      border-radius: 10px;
+      color: #FFEC27;
+      font-family: var(--game-font);
+      font-size: 12px;
+      letter-spacing: 1px;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+    }
+
+    /* AIR (space suits): breath or tank air left, above the well-fed chip */
+    .air-chip {
+      position: fixed;
+      bottom: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 180px;
+      padding: 4px 10px 6px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 2px solid #29ADFF;
+      border-radius: 10px;
+      color: #FFF1E8;
+      font-family: var(--game-font);
+      font-size: 12px;
+      letter-spacing: 1px;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .air-chip-bar {
+      width: 100%;
+      height: 8px;
+      background: #1D2B53;
+      border: 1px solid #000;
+    }
+    .air-chip-fill {
+      height: 100%;
+      background: #29ADFF;
+    }
+    /* Hazard gauges (heat, cold, radiation) stack above the AIR chip, each in its own colour */
+    .hazard-chip.hazard-heat { border-color: #FFA300; }
+    .hazard-chip.hazard-heat .air-chip-fill { background: #FFA300; }
+    .hazard-chip.hazard-cold { border-color: #C2C3C7; }
+    .hazard-chip.hazard-cold .air-chip-fill { background: #C2C3C7; }
+    .hazard-chip.hazard-radiation { border-color: #00E436; }
+    .hazard-chip.hazard-radiation .air-chip-fill { background: #00E436; }
+    .air-chip.low { border-color: #FF004D; color: #FF004D; }
+    .air-chip.low .air-chip-fill { background: #FF004D; }
+
+    /* Ran out of air: the death screen before the respawn */
+    .air-death {
+      position: fixed;
+      inset: 0;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 2000;
+      pointer-events: auto;
+    }
+    .air-death-panel {
+      text-align: center;
+      padding: 24px 40px;
+      background: rgba(29, 43, 83, 0.9);
+      border: 2px solid #FF004D;
+      border-radius: 10px;
+      font-family: var(--game-font);
+    }
+    .air-death-panel h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      color: #FF004D;
+      letter-spacing: 3px;
+    }
+    .air-death-panel p {
+      margin: 0;
+      font-size: 14px;
+      color: #C2C3C7;
+    }
+
+    /* The suit slot in the inventory panel */
+    .equipment-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .equipment-row .equipment-label {
+      color: #aaa;
+      font-size: 13px;
+    }
+
     .hotbar-slot {
       width: 50px;
       height: 50px;
@@ -217,7 +320,8 @@
       border-radius: 4px;
       font-size: 12px;
       font-family: 'Courier New', monospace;
-      white-space: nowrap;
+      white-space: pre;   /* one line; a rocket part's numbers one per line */
+      text-align: left;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.15s ease;
@@ -299,6 +403,44 @@
       font-size: 26px;
     }
 
+    /* Volume sliders (Settings: music, sound effects) */
+    .volume-slider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .volume-slider input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 160px;
+      height: 8px;
+      border-radius: 4px;
+      background: #444;
+      outline: none;
+      cursor: pointer;
+    }
+    .volume-slider input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4CAF50;
+      border: 2px solid #fff;
+    }
+    .volume-slider input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4CAF50;
+      border: 2px solid #fff;
+    }
+    .volume-value {
+      width: 48px;
+      text-align: right;
+      font-size: 22px;
+    }
+
     .toggle-switch {
       position: relative;
       width: 56px;
@@ -308,6 +450,8 @@
 
     .toggle-switch input {
       position: absolute;
+      top: 0;
+      left: 0;
       opacity: 0;
       width: 100%;
       height: 100%;
@@ -369,6 +513,32 @@
 
     #start-button:active {
       background: #3d8b40;
+    }
+
+    /* Main menu: multiplayer lobby + character, under PLAY */
+    #menu-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .menu-action {
+      padding: 9px 18px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-family: var(--game-font);
+      font-size: 16px;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .menu-action:hover { background: #45a049; }
+    #menu-mode {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 13px;
+      color: #9fb3c8;
     }
 
     /* Teleport dropdown */
@@ -446,19 +616,21 @@
     /* Menu tabs */
     .menu-tabs {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
       margin-bottom: 20px;
     }
 
     .menu-tab {
-      padding: 8px 20px;
+      white-space: nowrap;
+      padding: 8px 12px;
       background: transparent;
       color: #888;
       border: 1px solid #555;
       border-radius: 5px;
       font-family: var(--game-font);
-      font-size: 24px;
+      font-size: 21px;
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -487,7 +659,49 @@
 
     .tab-content {
       display: none;
+      /* Long tabs (Options) scroll inside the menu instead of running off the
+         screen: the window less the title, the tab row and the menu's buttons */
+      max-height: clamp(200px, calc(100vh - 400px), 620px);
+      overflow-y: auto;
+      overflow-x: hidden;  /* only ever scrolls up and down */
+      padding-right: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #4CAF50 rgba(255, 255, 255, 0.08);
     }
+    .tab-content::-webkit-scrollbar { width: 10px; }
+    .tab-content::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.08); border-radius: 5px; }
+    .tab-content::-webkit-scrollbar-thumb { background: #4CAF50; border-radius: 5px; }
+    .tab-content::-webkit-scrollbar-thumb:hover { background: #66BB6A; }
+
+    /* Players tab */
+    .players-count {
+      font-size: 22px;
+      color: #9fe0a5;
+      margin: 4px 0 10px;
+    }
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 6px 0;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 5px;
+      text-align: left;
+    }
+    .player-row.me { border: 1px solid rgba(76, 175, 80, 0.5); }
+    .player-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #29ADFF;
+      flex: none;
+    }
+    .player-row.me .player-dot { background: #4CAF50; }
+    .player-name { font-size: 24px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .player-you { font-size: 18px; color: #4CAF50; margin-left: 6px; }
+    .player-where { font-size: 20px; color: #9fb3c8; }
+    .players-empty { font-size: 20px; color: #9fb3c8; margin: 12px 0; }
 
     .tab-content.active {
       display: block;
@@ -775,6 +989,23 @@
       background: rgba(150, 150, 150, 0.5);
     }
 
+    /* Full screen toggle (phones): top left, beside the pause button, above
+       the start menu too */
+    .action-btn.fullscreen {
+      position: fixed;
+      top: calc(20px + env(safe-area-inset-top, 0px));
+      left: calc(80px + env(safe-area-inset-left, 0px));
+      /* over the touch controls and the start menu, under every open panel */
+      z-index: 250;
+      pointer-events: auto;
+      background: rgba(41, 173, 255, 0.3);
+      border-color: rgba(41, 173, 255, 0.7);
+    }
+
+    .action-btn.fullscreen:active {
+      background: rgba(41, 173, 255, 0.55);
+    }
+
     /* Top corner buttons */
     .action-btn.top-left {
       position: fixed;
@@ -859,6 +1090,12 @@
       display: block;
     }
 
+    /* E panel tabs: Inventory / Map / Missions */
+    .inv-tabs { display: flex; gap: 8px; justify-content: center; margin: -6px 0 14px; }
+    .inv-tab { padding: 7px 18px; background: #333; color: #ddd; border: 1px solid #555; border-radius: 5px; font-family: var(--game-font); font-size: 15px; letter-spacing: 1px; cursor: pointer; }
+    .inv-tab.active { background: #4CAF50; color: #fff; border-color: #4CAF50; }
+    .inv-panel { width: min(1000px, calc(100vw - 80px)); height: min(620px, calc(100vh - 220px)); position: relative; }
+    .inv-panel[hidden] { display: none; }
     .inventory-title {
       text-align: center;
       font-family: var(--game-font);
@@ -1024,13 +1261,14 @@
 
     .inventory-grid {
       display: grid;
-      grid-template-columns: repeat(9, 50px);
+      grid-template-columns: repeat(9, var(--slot, 50px));
       gap: 4px;
     }
 
     .inventory-slot {
-      width: 50px;
-      height: 50px;
+      width: var(--slot, 50px);
+      height: var(--slot, 50px);
+      box-sizing: border-box;
       background: rgba(0, 0, 0, 0.6);
       border: 2px solid #444;
       display: flex;
@@ -1051,8 +1289,8 @@
     }
 
     .inventory-slot img {
-      width: 40px;
-      height: 40px;
+      width: calc(var(--slot, 50px) * 0.8);
+      height: calc(var(--slot, 50px) * 0.8);
       image-rendering: pixelated;
     }
 
@@ -1122,8 +1360,105 @@
       margin-top: 10px;
     }
 
+    /* Tools (openspec tools-and-toolbox): the durability bar along the
+       bottom of a worn tool's slot, the toolbox row and the HUD toolbox */
+    .slot-durability {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 3px;
+      height: 4px;
+      background: #000;
+      pointer-events: none;
+      display: none;
+    }
+    .slot-durability > div {
+      height: 100%;
+    }
+    .toolbox-grid {
+      grid-template-columns: repeat(4, 50px);
+    }
+    .toolbox-slot .toolbox-label {
+      position: absolute;
+      top: 2px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 10px;
+      color: #666;
+      pointer-events: none;
+    }
+    .toolbox-slot.has-tool .toolbox-label {
+      display: none;
+    }
+    #toolbox-hud {
+      position: fixed;
+      bottom: 20px;
+      left: calc(50% + 280px);
+      display: flex;
+      gap: 3px;
+      z-index: 100;
+    }
+    #toolbox-hud .hotbar-slot {
+      width: 38px;
+      height: 38px;
+    }
+    #toolbox-hud .hotbar-slot img {
+      width: 30px;
+      height: 30px;
+    }
+    #toolbox-hud .hotbar-slot.empty {
+      opacity: 0.45;
+    }
+    .held-stack {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      width: 40px;
+      height: 40px;
+      transform: translate(-20px, -20px);
+    }
+    .held-stack img {
+      width: 40px;
+      height: 40px;
+      image-rendering: pixelated;
+    }
+    .held-stack span {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      text-shadow: 1px 1px 1px #000;
+    }
+
     /* Mobile-specific adjustments */
     @media (max-width: 768px), (pointer: coarse) {
+      /* Panels fit a phone screen: never taller or wider than it, scrolling
+         inside instead of hanging off an edge (phone UI audit,
+         scripts/mp-e2e/phone-ui-audit.cjs) */
+      #inventory-menu {
+        max-height: calc(100dvh - 8px);
+        max-width: calc(100vw - 8px);
+        overflow: auto;
+        padding: 8px;
+        box-sizing: border-box;
+      }
+      #inventory-menu .inventory-container {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+      #inventory-menu .inv-tabs { margin: 0 0 8px; }
+      .inv-panel { width: calc(100vw - 32px); height: calc(100dvh - 80px); }
+      .inv-tab { min-height: 36px; }
+      .modal-menu { max-height: calc(100dvh - 8px) !important; max-width: calc(100vw - 8px) !important; padding: 10px !important; }
+      .modal-menu-close { min-width: 40px; min-height: 40px; }
+      /* a row of nine slots always fits across a narrow screen (the panel's padding and gaps taken off) */
+      :root { --slot: min(50px, calc((100vw - 72px) / 9)); --small-slot: min(40px, calc((100vw - 110px) / 9)); }
+      .map-body, .map-system, .mt-btn { min-height: 36px; min-width: 36px; }
+
       #hotbar {
         bottom: 10px;
         transform: translateX(-50%) scale(0.8);
@@ -1132,6 +1467,12 @@
       .hotbar-slot {
         width: 40px;
         height: 40px;
+      }
+
+      #toolbox-hud {
+        left: auto;
+        right: 8px;
+        bottom: 60px;
       }
 
       #ui-overlay {
@@ -1157,7 +1498,7 @@
       }
     }
   </style>
-  <script type="module" crossorigin src="/tenebris/assets/index-B2R4Cbfv.js"></script>
+  <script type="module" crossorigin src="/tenebris/assets/index-BoaqAjx0.js"></script>
 </head>
 <body>
   <!-- Loading screen -->
@@ -1202,15 +1543,40 @@
     <h1>TENEBRIS</h1>
 
     <div class="menu-tabs">
-      <button class="menu-tab active" data-tab="settings">Settings</button>
+      <button class="menu-tab active" data-tab="settings">Options</button>
+      <button class="menu-tab" data-tab="players">Players</button>
       <button class="menu-tab" data-tab="controls">Controls</button>
       <button class="menu-tab" data-tab="flight">Space Flight</button>
       <a class="menu-tab wiki-link" href="wiki.html" target="_blank">Wiki &#x2197;</a>
       <button class="menu-tab" data-tab="debug">Debug</button>
     </div>
 
-    <!-- Settings Tab -->
+    <!-- Players Tab: who is in this world (multiplayer) -->
+    <div class="tab-content" id="tab-players">
+      <div class="players-count" id="players-count"></div>
+      <div id="players-list"></div>
+    </div>
+
+    <!-- Settings (Options) Tab -->
     <div class="tab-content active" id="tab-settings">
+      <div class="settings-row">
+        <label for="graphics-preset">Graphics</label>
+        <select id="graphics-preset" class="teleport-select"></select>
+      </div>
+      <div class="settings-row">
+        <label for="graphics-resolution">Resolution</label>
+        <div class="volume-slider">
+          <input type="range" id="graphics-resolution">
+          <span class="volume-value" id="graphics-resolution-value"></span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label for="toggle-auto-step">Auto Step</label>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-auto-step">
+          <span class="toggle-slider"></span>
+        </div>
+      </div>
       <div class="settings-row">
         <label for="toggle-invert-y">Invert Y Axis</label>
         <div class="toggle-switch">
@@ -1240,16 +1606,56 @@
         </div>
       </div>
       <div class="settings-row">
+        <label for="volume-music">Music Volume</label>
+        <div class="volume-slider">
+          <input type="range" id="volume-music" min="0" max="100" step="1">
+          <span class="volume-value" id="volume-music-value"></span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label for="volume-sfx">Sound Effects Volume</label>
+        <div class="volume-slider">
+          <input type="range" id="volume-sfx" min="0" max="100" step="1">
+          <span class="volume-value" id="volume-sfx-value"></span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label for="toggle-mission-hud">Show Mission on HUD</label>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-mission-hud" checked>
+          <span class="toggle-slider"></span>
+        </div>
+      </div>
+      <div class="settings-row">
         <label>Play Random Song</label>
         <button id="play-music-btn" class="play-music-btn">Play</button>
       </div>
       <div class="settings-row">
-        <label for="teleport-select">Teleport</label>
-        <select id="teleport-select" class="teleport-select">
-          <option value="earth">Earth</option>
-          <option value="moon">Moon</option>
-          <option value="sequoia">Sequoia</option>
-        </select>
+        <label>Screenshot (F9)</label>
+        <button id="screenshot-btn" class="play-music-btn">Save</button>
+      </div>
+      <div class="settings-row">
+        <label for="world-browser-btn" id="world-label">Multiplayer: worlds</label>
+        <button id="world-browser-btn" class="play-music-btn">Browse</button>
+      </div>
+      <div class="settings-row">
+        <label for="character-btn">Character</label>
+        <button id="character-btn" class="play-music-btn">Customise</button>
+      </div>
+      <div class="settings-row">
+        <label for="mp-name">Player name</label>
+        <input id="mp-name" class="teleport-select" maxlength="16" style="width:140px">
+      </div>
+      <div class="settings-row">
+        <label for="toggle-start-rocket">New games start with a rocket</label>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-start-rocket">
+          <span class="toggle-slider"></span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label>Respawn on nearest planet</label>
+        <button id="respawn-planet-btn" class="play-music-btn">Respawn</button>
       </div>
       <div class="settings-row">
         <label>Reset Game</label>
@@ -1269,8 +1675,13 @@
         <p><span class="key">Left Click</span><span>Break block</span></p>
         <p><span class="key">Right Click</span><span>Place block</span></p>
         <p><span class="key">1-9</span><span>Select hotbar</span></p>
+        <p><span class="key">0</span><span>Fishing rod from the toolbox</span></p>
         <p><span class="key">E</span><span>Open inventory</span></p>
+        <p><span class="key">M</span><span>Open map</span></p>
+        <p><span class="key">G</span><span>Open missions</span></p>
+        <p><span class="key">Rod + Left Click</span><span>Hold to cast, click on a bite, hold to reel</span></p>
         <p><span class="key">F3</span><span>Toggle profiler</span></p>
+        <p><span class="key">F9</span><span>Screenshot (saves a PNG, no HUD)</span></p>
       </div>
     </div>
 
@@ -1284,6 +1695,7 @@
         <p><span class="key">SPACE</span><span>Thrust</span></p>
         <p><span class="key">C</span><span>Descend</span></p>
         <p><span class="key">V</span><span>Exit Rocket</span></p>
+        <p><span class="key">B</span><span>Abandon rocket &amp; respawn</span></p>
       </div>
     </div>
 
@@ -1303,9 +1715,46 @@
           <span class="toggle-slider"></span>
         </div>
       </div>
+      <div class="settings-row">
+        <label for="toggle-mock-sky">Mockup: daytime sky</label>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-mock-sky">
+          <span class="toggle-slider"></span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label for="toggle-mock-trees">Mockup: improved tree shading</label>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-mock-trees">
+          <span class="toggle-slider"></span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label for="toggle-mock-biomes">Mockup: biomes (reload)</label>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-mock-biomes">
+          <span class="toggle-slider"></span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label>Rocket + launch pad here</label>
+        <button id="spawn-rocket-btn" class="play-music-btn">Spawn</button>
+      </div>
+      <div class="settings-row">
+        <label for="teleport-select">Teleport</label>
+        <select id="teleport-select" class="teleport-select">
+          <option value="" selected disabled>Choose planet</option>
+          <!-- one option per landable body, added from SolarSystemConfig -->
+        </select>
+      </div>
     </div>
 
     <button id="start-button">PLAY</button>
+    <div id="menu-actions">
+      <button id="menu-multiplayer" class="menu-action">MULTIPLAYER</button>
+      <button id="menu-character" class="menu-action">CHARACTER</button>
+    </div>
+    <div id="menu-mode"></div>
   </div>
 
   <div id="hotbar-selection-label"></div>
@@ -1320,13 +1769,22 @@
     <div class="hotbar-slot" data-slot="7"><img style="display:none"></div>
     <div class="hotbar-slot" data-slot="8"><img style="display:none"></div>
   </div>
+  <!-- The toolbox (pickaxe, axe, shovel, rod): src/player/ToolUI.ts fills it -->
+  <div id="toolbox-hud"></div>
 
   <!-- Inventory/Crafting Menu -->
   <div id="inventory-menu">
     <span class="close-inventory">&times;</span>
     <h2 class="inventory-title">Inventory</h2>
+    <div class="inv-tabs" role="tablist">
+      <button class="inv-tab active" data-panel="inventory" role="tab">Inventory</button>
+      <button class="inv-tab" data-panel="map" role="tab">Map</button>
+      <button class="inv-tab" data-panel="missions" role="tab">Missions</button>
+    </div>
 
-    <div class="inventory-container">
+    <div id="panel-map" class="inv-panel" hidden></div>
+    <div id="panel-missions" class="inv-panel" hidden></div>
+    <div class="inventory-container" data-panel-body="inventory">
       <!-- Crafting Section -->
       <div class="crafting-section">
         <h3>Crafting</h3>
@@ -1373,6 +1831,16 @@
         <h3 style="margin-top: 15px;">Hotbar</h3>
         <div class="inventory-grid" id="inventory-hotbar">
           <!-- 9 hotbar slots -->
+        </div>
+        <h3 style="margin-top: 15px;">Equipment</h3>
+        <div class="equipment-row">
+          <!-- The worn space suit: right click a suit in hand to put it on, click here to take it off -->
+          <div class="inventory-slot" id="suit-slot" title="Suit"><img style="display:none"><span class="slot-count"></span></div>
+          <span class="equipment-label">Suit</span>
+        </div>
+        <h3 style="margin-top: 15px;">Toolbox</h3>
+        <div class="inventory-grid toolbox-grid" id="inventory-toolbox">
+          <!-- 4 tool slots: pickaxe, axe, shovel, rod. The tool for the job is used automatically -->
         </div>
       </div>
     </div>
