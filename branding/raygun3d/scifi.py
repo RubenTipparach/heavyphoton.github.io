@@ -1,7 +1,7 @@
 """The classics again, built for depth: round barrels round a live plasma
 cell, armour in layers, chrome HEAVY sunk in a dark bay, PHOTON in neon.
 
-    blender -b --factory-startup -P scifi.py -- fiver|fiverk|leviathan|pulsar|kilo|ninety|apex|clairon OUT [--views hero,front,side] [--samples N] [--scale S] [--save]
+    blender -b --factory-startup -P scifi.py -- fiver|fiverk|fiverp|fiverpk|leviathan|pulsar|kilo|ninety|apex|clairon OUT [--views hero,front,side] [--samples N] [--scale S] [--save]
 
 bloom.py adds the glow round the lit parts afterwards.
 """
@@ -227,7 +227,8 @@ def letters(key, x0, x1, z0, z1, y, mat, accent=None, h=.09, bevel=.035):
             return [(x0 + u * (x1 - x0) if s < 0 else x1 - u * (x1 - x0), z1 - v * (z1 - z0)) for u, v in t]
         for g in d:
             m = accent if accent and g["i"] == 2 else mat
-            plate(key + g["c"], f(g["out"]), h, m, "letter", bevel=bevel, segs=2, y=s * y, holes=[f(q) for q in g["holes"]])
+            # Thin neon, or its lit sides fill the counters from an angle.
+            plate(key + g["c"], f(g["out"]), .03 if m == "neon" else h, m, "letter", bevel=bevel, segs=2, y=s * y, holes=[f(q) for q in g["holes"]])
 
 
 def oct_(x0, x1, z0, z1, c):
@@ -464,7 +465,23 @@ def stub(x, z, r, l):
     fins(3, [(x + l * .5, r * .56), (x + l * .5, r * .98), (x + l * .9, r * .9), (x + l * 1.05, r * .62), (x + l * .98, r * .52)], r * .2, "white", z, pi / 3)
 
 
-def fiver(stocked=True):
+def spike(x, z):
+    """Pulsar's nose at Fiver's size: a bare beam, three rings floating on it
+    and a swept blade above and below."""
+    lathe("beam", [(x - .1, .16), (x + 1.5, .10), (x + 2.75, 0)], "neon", "glow", at=(0, 0, z), segs=64)
+    turn8 = Matrix.Translation((0, 0, z)) @ Matrix.Rotation(pi / 8, 4, "X")
+    for d, q in ((.36, .52), (.94, .45), (1.48, .38)):
+        lathe("ring", [(x + d, q - .13), (x + d, q, .03), (x + d + .2, q, .03), (x + d + .2, q - .13)], "white", "body", segs=8, closed=True, smooth=15).matrix_world = turn8
+        lathe("ringl", [(x + d + .04, q - .135), (x + d + .16, q - .135)], "strip", "glow", segs=8, smooth=15).matrix_world = turn8
+    for up in (1, -1):
+        def f(*pts):
+            return [(x + a, z + up * b) for a, b in pts]
+        cast("spar", f((-.4, .66), (.1, .80), (1.2, .82), (2.3, .70), (1.7, .92), (.7, 1.02), (-.25, 1.02)), .26, .06, D, "dark", ch2=.1)
+        cast("blade", f((.15, .98), (1.4, .93), (2.42, .72), (1.45, 1.06), (.4, 1.17)), .19, .045, "white")
+        inlay(f((.1, .945), (1.2, .925), (1.4, .875), (.1, .885)), .26, "strip")
+
+
+def fiver(stocked=True, nose="stub"):
     """MP5K, drawn over a photo of one so the proportions are the real gun's."""
     z = .73
     cast("receiver", px((628, 418), (628, 318), (650, 297), (930, 297), (948, 312), (948, 418)), .56, .1, D, ch2=.2)
@@ -497,7 +514,8 @@ def fiver(stocked=True):
     for x in (.5, 1.75, 2.95):
         lathe("clip", [(x, .1), (x, .18, .02), (x + .16, .18, .02), (x + .16, .1)], "chrome", at=(0, 0, 1.44), segs=48, closed=True)
     lathe("lit", [(2.05, .134), (2.8, .134)], "strip", "glow", at=(0, 0, 1.44), segs=48)
-    cast("belly", px((1010, 408), (1255, 408), (1258, 470), (1232, 470), (1226, 428), (1010, 430)), .34, .05, "plating", "dark")
+    hook = [(1255, 408), (1258, 470), (1232, 470), (1226, 428)] if nose == "stub" else [(1240, 408), (1240, 428)]
+    cast("belly", px((1010, 408), *hook, (1010, 430)), .34, .05, "plating", "dark")
     pipe(.4, 3.6, .1, .44, .07, n=2)
     x, q = px((1136, 424))[0]
     lathe("fore", [(0, 0), (0, .40, .04), (-.35, .40, .1), (-.9, .33, .3), (-1.35, .39, .05), (-1.42, .34), (-1.5, .34), (-1.54, .41, .02), (-1.66, .41, .02), (-1.7, .34), (-1.78, .34), (-1.82, .41, .02), (-1.94, .41, .02), (-1.98, .36), (-2.0, .42, .03), (-2.17, .42, .05), (-2.17, 0)], "poly", "dark", at=(x, 0, q), axis="Z", segs=64)
@@ -513,7 +531,7 @@ def fiver(stocked=True):
     torus("hood", px((1234, 0))[0][0], .24, .055, "chrome", squash=2.2, at=(0, 0, px((0, 262))[0][1]), segs=48)
     cast("needle", px((1231, 280), (1231, 258), (1237, 258), (1237, 280)), .03, .005, "ember", "glow")
     cable([(-.3, .46, -.35), (.3, .56, -.3), (1.0, .5, -.05), (1.5, .42, .06)], .05, "wire")
-    stub(3.98, z, .42, .98)
+    stub(3.98, z, .42, .98) if nose == "stub" else spike(3.98, z)
     cast("hinge", px((588, 296), (630, 296), (630, 458), (588, 458)), .42, .06, "raw")
     for i in range(5):
         y = 322 + i * 17
@@ -536,6 +554,16 @@ def fiver(stocked=True):
 def fiverk():
     """The same gun with the stock off."""
     fiver(False)
+
+
+def fiverp():
+    """Fiver with Pulsar's nose."""
+    fiver(nose="spike")
+
+
+def fiverpk():
+    """Fiver with Pulsar's nose, stock off."""
+    fiver(False, "spike")
 
 
 def field(key, x0, x1, z0, z1, y, rim=.1, deep=.09):
@@ -660,6 +688,7 @@ def pulsar():
 
 GUNS = {"kilo": (shrunk(kilo), (1.4, 0, -.05), 11.6, -2.35), "ninety": (shrunk(ninety), (.65, 0, .1), 9.0, -1.8), "apex": (shrunk(apex), (1.8, 0, -.25), 12.0, -2.5),
         "clairon": (shrunk(clairon), (1.0, 0, 0), 10.4, -2.1), "fiver": (shrunk(fiver), (-1.5, 0, -.72), 11.0, -3.1), "fiverk": (shrunk(fiverk), (.05, 0, -.62), 10.0, -3.1),
+        "fiverp": (shrunk(fiverp), (-1.25, 0, -.7), 11.9, -3.1), "fiverpk": (shrunk(fiverpk), (.5, 0, -.62), 10.0, -3.1),
         "leviathan": (shrunk(leviathan), (1.3, 0, .05), 10.8, -2.25), "pulsar": (shrunk(pulsar), (1.15, 0, -.1), 11.4, -2.05)}
 
 
@@ -702,7 +731,7 @@ def main():
             continue
         dr = {"hero": (.50, -.84, .20), "front": (.86, -.50, .10), "side": (0, -1, .04)}[v]
         lens = {"hero": 50, "front": 42, "side": 85}[v]
-        d = span * lens / 36 * {"hero": 1.02, "front": {"ninety": 1.12, "fiver": 1.14, "fiverk": 1.14}.get(name, .92), "side": 1.06}[v]
+        d = span * lens / 36 * {"hero": 1.02, "front": {"ninety": 1.12, "fiver": 1.14, "fiverk": 1.14, "fiverp": 1.1, "fiverpk": 1.14}.get(name, .92), "side": 1.06}[v]
         u = Vector(dr).normalized() * d
         cam = kit._camera(sc, tuple(Vector(tgt) + u), tgt, lens, None, res) if hasattr(kit, "_camera") else cyber._camera(sc, tuple(Vector(tgt) + u), tgt, lens, None, res)
         cam.data.dof.use_dof, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = True, d - .4, .35

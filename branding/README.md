@@ -107,7 +107,10 @@ script, so remixing a concept is a one-line edit away.
 New guns for the logo, designed as 3D objects first; the silhouette is then
 traced from the model rather than drawn.
 
-**Current picks: Fiver, Leviathan and Pulsar, in `raygun3d/out/scifi/`.** All
+**Current pick: `fiverp`, Fiver with Pulsar's pointed tip, in
+`raygun3d/out/scifi/`.** `fiverpk` is the same gun with the stock off.
+
+It joins two guns from the same round: Fiver and Pulsar, next to Leviathan. All
 from `raygun3d/scifi.py`: plasma cells wound in coils, layered armour, HEAVY in
 polished silver on a dark bay. Fiver is drawn over a photo of an MP5K so its
 proportions are the real gun's, and `fiverk` is the same gun with the stock
