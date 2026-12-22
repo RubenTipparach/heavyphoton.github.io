@@ -119,7 +119,7 @@ paper, with a dim blue LED strip behind it (`raygun3d/out/wall/`). The paper's
 pattern is drawn by `raygun3d/wallpaper.py`.
 
 `raygun3d/fire_passes.py` and `raygun3d/fire_film.py` make the logo film on the
-same wall, lit only by the gun: it charges bar by bar, the name blinks on, every
+same wall (`raygun3d/out/film/`, 15 seconds, with sound), lit only by the gun: it charges bar by bar, the name blinks on, every
 light swells, the back light holds, it fires, dark. Each light is rendered once
 and the film adds them up, so retiming it needs no new render.
 

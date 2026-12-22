@@ -246,6 +246,15 @@ if __name__ == "__main__":
     miss = [k for k in LIT + ["flash"] + ["kflash%d" % i for i in range(6)] + ["kgun%d" % i for i in range(4)] + ["trig%d" % i for i in range(4)] + ["trigrest"] if k not in P]
     assert not miss, miss
     h, w = P["back"].shape[:2]
+    # The stock's bar was rendered in ten stretches; even out the faint seams
+    # between them against the pass that has it whole.
+    box = np.s_[int(h * .294):int(h * .318), int(w * .145):int(w * .293)]
+    whole, parts = P["trigrest"][box].astype(np.float32), sum(P["stock%d" % i][box].astype(np.float32) for i in range(10)) * .924
+    fix = np.where(parts.max(2, keepdims=True) > .15, np.clip(whole / np.maximum(parts, 1e-3), .4, 2.5), 1)
+    for i in range(10):
+        q = P["stock%d" % i].copy()
+        q[box] = q[box] * fix
+        P["stock%d" % i] = q
     if "--sheet" in sys.argv:
         with Pool(4) as pool:
             fr = pool.map(frame, [int(t * FPS) for _, t in SHOTS])
