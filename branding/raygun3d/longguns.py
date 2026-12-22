@@ -209,6 +209,7 @@ def materials():
     p.inputs["Base Color"].default_value, p.inputs["Roughness"].default_value = (.01, .4, .6, 1), .3
     p.inputs["Emission Color"].default_value, p.inputs["Emission Strength"].default_value = (.0, .5, .9, 1), .8
     M["beam"] = m
+    cyber.worn("graphite", (.10, .115, .14), (.45, .46, .48), .4, .62, .45)
 
 
 def camera(sc, loc, tgt, lens=70, ortho=None, res=(1600, 1000)):
