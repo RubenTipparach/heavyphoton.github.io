@@ -18,11 +18,12 @@ from multiprocessing import Pool
 import cv2
 import numpy as np
 
-FPS, END = 30, 9.4
-CHARGE, BAR, STOCK, CELL = .4, .16, .09, .18     # first bar; gaps between barrel bars, stock steps, magazine cells
-HEAVY, PHOTON, LETTER = 1.75, 2.10, .07          # first letter of each word; gap between letters
-ALL, SURGE, BACK, BACKUP = 2.75, 3.0, 3.1, .8  # other lights on; peak of the swell; back light starts, and its rise
-FIRE = 8.0
+FPS, END = 30, 15.0
+CHARGE, BAR, STOCK, CELL = .8, .34, .20, .38     # first bar; gaps between barrel bars, stock steps, magazine cells
+HEAVY, PHOTON, LETTER = 3.75, 4.55, .13          # first letter of each word; gap between letters
+ALL, SURGE, BACK, BACKUP = 5.65, 5.95, 6.25, 1.0  # other lights on; peak of the swell; back light starts, and its rise
+FIRE = 13.6
+SQUEEZE = [0, 0, 1, 1, 2, 3, 3, 3, 3]                 # trigger position in the last frames before the shot
 STEPS = [None, 0, 1, 2, 3, 4, 5]                 # recoil position in each frame from the shot
 GUN = [1.5, 1.0, .34, .10, .02]                  # what is left in the gun's lights, frame by frame
 FLASH = [1, .92, .55, .33, .20, .12, .07, .04, .022, .011, .005]
@@ -34,7 +35,7 @@ for i in range(8):
 for i in range(10):
     ON["stock%d" % i] = CHARGE + .12 + i * STOCK
 for i in range(4):
-    ON["tick%d" % i] = CHARGE + .12 + 10 * STOCK + .04 + i * .06
+    ON["tick%d" % i] = CHARGE + .12 + 10 * STOCK + .08 + i * .11
 for i in range(7):
     ON["mag%d" % i] = CHARGE + .06 + i * CELL
 for i in range(5):
@@ -56,7 +57,7 @@ def surge(t):
 
 def level(k, t):
     if k == "back":
-        return 1.0 * ss((t - BACK) / BACKUP) * (1 + .05 * math.sin((t - BACK) * 2.6))
+        return 1.0 * ss((t - BACK) / BACKUP) * (surge(t) if t > BACK + BACKUP else 1)
     u = t - ON[k]
     if u < 0:
         return 0
@@ -130,7 +131,11 @@ def frame(n):
     h, w = any_.shape[:2]
     if f < 0 or f == 0:
         im = np.zeros((h, w, 3), np.float32)
-        for k in LIT:
+        # The trigger comes back while everything holds, and is still back at the shot.
+        q = f + len(SQUEEZE)
+        if q >= 0:
+            im = P["trig%d" % SQUEEZE[min(q, len(SQUEEZE) - 1)]].astype(np.float32) * surge(t) * (GUN[0] if f == 0 else 1)
+        for k in LIT if q < 0 else ():
             v = level(k, t) * (GUN[0] if f == 0 else 1)
             if v > 1e-3:
                 im += P[k].astype(np.float32) * v
@@ -202,7 +207,9 @@ def sound(path):
         out += buzz * g * .34 + sine(2100.0 if k[0] == "H" else 2700.0) * env(t0 + .267, .001, .035) * .05
     out += (sine(55.0) * .30 + sine(82.4) * .2 + sine(164.8) * .10 + band(noise, 200, 1500) * .10) * np.where(t < ALL, 0, ss_arr((t - ALL) / .28) * np.exp(-np.maximum(t - SURGE, 0) / .45))
     out += (sine(110.0) + sine(164.8) * .7 + sine(220.6) * .4) * .035 * ss_arr((t - BACK) / BACKUP) * (t < FIRE)
-    # The shot.
+    # The trigger's click, then the shot.
+    c0 = FIRE - 4 / FPS
+    out += (band(noise, 1500, 9000) * env(c0, .001, .010) + sine(1900.0) * env(c0, .001, .014) * .5) * .45
     u = np.maximum(t - FIRE, 0)
     on = t >= FIRE
     zap = np.sin(2 * np.pi * (70 * u + (2300 - 70) * .055 * (1 - np.exp(-u / .055))))
@@ -223,14 +230,14 @@ def sound(path):
 
 
 ss_arr = lambda x: (lambda u: u * u * (3 - 2 * u))(np.clip(x, 0, 1))
-SHOTS = [("Dark", .2), ("Charging", CHARGE + 3.3 * BAR), ("Charged", HEAVY - .1), ("HEAVY blinks on", HEAVY + 3.4 * LETTER), ("PHOTON blinks on", PHOTON + 5.4 * LETTER), ("Everything on, swell", SURGE),
-         ("Back light up, hold", FIRE - .6), ("Fire", FIRE + 1.01 / FPS), ("Dying", FIRE + 4.01 / FPS), ("Dark", END - .2)]
+SHOTS = [("Dark", .2), ("Charging", CHARGE + 3.3 * BAR), ("Charged", HEAVY - .1), ("HEAVY blinks on", HEAVY + 2.9 * LETTER), ("PHOTON blinks on", PHOTON + 3.5 * LETTER), ("Everything on, swell", SURGE),
+         ("Back light up, hold", FIRE - .6), ("Trigger pulled", FIRE - .99 / FPS), ("Fire", FIRE + 1.01 / FPS), ("Dying", FIRE + 4.01 / FPS), ("Dark", END - .2)]
 
 if __name__ == "__main__":
     d, out = sys.argv[1], sys.argv[2]
     P = {f[:-4]: (lambda q: q[:q.shape[0] // 2 * 2, :q.shape[1] // 2 * 2])(np.load(os.path.join(d, f))) for f in sorted(os.listdir(d)) if f.endswith(".npy")}
     LIT = list(ON) + ["back"]
-    miss = [k for k in LIT + ["flash"] + ["kflash%d" % i for i in range(6)] + ["kgun%d" % i for i in range(4)] if k not in P]
+    miss = [k for k in LIT + ["flash"] + ["kflash%d" % i for i in range(6)] + ["kgun%d" % i for i in range(4)] + ["trig%d" % i for i in range(4)] if k not in P]
     assert not miss, miss
     h, w = P["back"].shape[:2]
     if "--sheet" in sys.argv:

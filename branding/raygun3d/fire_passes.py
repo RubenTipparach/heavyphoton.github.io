@@ -5,19 +5,22 @@
 Nothing moves until the shot, and light adds up. So each bar, cell and letter
 is rendered once, alone, in a room with no other light, and the film is those
 pictures added together at whatever brightness each has in that frame. Only the
-recoil is rendered at several positions of the gun.
+recoil and the trigger's pull are rendered at several positions.
 """
+import math
 import os
 import sys
 import time
 
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 a = sys.argv[sys.argv.index("--") + 1:]
 opt = lambda k, d: a[a.index(k) + 1] if k in a else d
 OUT = os.path.abspath(a[0])
 KICK = [-.10, -.24, -.20, -.13, -.07, -.03]      # gun's travel, by recoil step
+PULL = [.2, .5, .8, 1]                           # trigger's travel, by step, before the shot
 sc = bpy.context.scene
 
 # No lamps, no reflection cards, no sky: only what is on the gun.
@@ -168,11 +171,24 @@ c.max_bounces, c.transparent_max_bounces = 3, 8         # dark metal: later boun
 r.resolution_percentage = int(100 * float(opt("--scale", 1)))
 r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.color_depth, r.image_settings.exr_codec = "OPEN_EXR", "RGB", "16", "ZIP"
 
+trigger = bpy.data.objects["trigger"]
+rest = trigger.matrix_basis.copy()
+
+
+def pull(v):
+    """Swing the trigger back toward the grip about its pin."""
+    p = Matrix.Translation((-.93, 0, -.72))
+    trigger.matrix_basis = p @ Matrix.Rotation(math.radians(31) * v, 4, "Y") @ p.inverted() @ rest
+
+
+# The gun as it stands in the hold, the charge's lights a little low (level() in fire_film.py).
+held = {g: .924 if g.rstrip("0123456789") in ("barrel", "stock", "tick", "mag") else 1 for g in groups}
 jobs = [(g, {g: 1}, 0, 0) for g in groups] + [("flash", {}, 1, 0)]
 for i, dx in enumerate(KICK):
     jobs.append(("kflash%d" % i, {}, 1, dx))
     if i < 4:
         jobs.append(("kgun%d" % i, {g: 1 for g in groups}, 0, dx))
+jobs += [("trig%d" % i, held, 0, 0) for i in range(len(PULL))]
 i, n = [int(v) for v in opt("--part", "0/1").split("/")]
 only = opt("--only", "")
 for name, w, f, dx in ([j for j in jobs if j[0] in only.split(",")] if only else jobs[i::n]):
@@ -182,6 +198,8 @@ for name, w, f, dx in ([j for j in jobs if j[0] in only.split(",")] if only else
             go(w)
     fe.inputs[1].default_value = 60 * f
     piv.location.x = dx
+    # Pulled for every pass of the shot itself; the bare light passes have it at rest.
+    pull(PULL[int(name[4:])] if name[:4] == "trig" else 1 if f or name[0] == "k" else 0)
     r.filepath = os.path.join(OUT, name + ".exr")
     bpy.ops.render.render(write_still=True)
     # As plain linear numbers too, top row first, so the cutter needs no EXR reader.
