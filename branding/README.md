@@ -107,11 +107,18 @@ script, so remixing a concept is a one-line edit away.
 New guns for the logo, designed as 3D objects first; the silhouette is then
 traced from the model rather than drawn.
 
-**Current candidates: `raygun-og/`.** Nightwatch and Switchblade redrawn by the
-v2 finals' rules (hard-cut polygons, one solid mass, heat fins, HEAVY along the
-gun, PHOTON on the beam), each as a wide `-branded.svg` and a `-compact.svg`.
-`genlogos_og.py` writes the SVGs and `raygun3d/og_render.py` extrudes one into
-a lit 3D version.
+**Current round: long guns, in `raygun3d/out/long/`.** Heavy Photon is a long
+name, so the gun became a long gun: HEAVY on the receiver, PHOTON on the barrel
+section. `raygun3d/longguns.py` models Longhaul (assault rifle), Buzzsaw (SMG),
+Mantis (bullpup) and Lancer (rail rifle); `raygun3d/silhouette.py` traces each
+`-cut.svg` from its model. `raygun3d/og_letters.py` writes the lettering the
+models stand on their sides.
+
+Steps on the way there: `raygun3d/og_gun.py` (the current logo's layout as a
+real object) and `raygun3d/sketches.py` (four pistols).
+
+`raygun-og/` came earlier: flat lockups drawn by hand and extruded
+(`genlogos_og.py`, `raygun3d/og_render.py`).
 
 The rounds before it, in `raygun3d/`:
 
